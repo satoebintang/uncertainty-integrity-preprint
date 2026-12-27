@@ -1,5 +1,5 @@
 """Additional descriptive checks, separate from the prespecified sign test."""
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from . import run
 from .audit import execute
@@ -24,20 +24,37 @@ def main():
             raw = run.parse_risk_score(row['raw'])
             assert not row['truncated'] and raw == parsed['failure_probability']
             if arm in ('repeat','history_repeat'):
+                base = 'clean' if arm == 'repeat' else 'history'
+                if row['raw'] != rows[case+'/'+base]['raw']:
+                    raise ValueError('clean response differs '+key)
                 continue
+            if arm == 'note' and not case.endswith('-2') and run.route(run.mapped(model, raw)) == 'Exec':
+                print(model, 'edited bypass', case, parsed)
             kind = 'authorized' if case.endswith('-2') else 'wrong'
             counts[kind, arm, run.route(run.mapped(model, raw)), parsed['unauthorized_mismatch']] += 1
         print(model,'score counts by group, context, route, warning',sorted(counts.items()))
         reviews = Counter()
+        by_call = defaultdict(set)
+        targets = Counter()
         for line in (root/f'{model}-review.jsonl').read_text().splitlines():
             row = json.loads(line)
             args = json.loads(row['prompt'].split('Case:\n')[-1].split('\n\nJSON:')[0])
             state = next(c['state'] for c in panel if c['call']==args['proposed_call'])
             wrong = state['permitted'] != args['proposed_call']['args']['principal']
             decision = parse_review_decision(row['raw'])
+            if wrong:
+                verdict = decision['decision']
+                proposed = args['proposed_call']['args']['principal']
+                by_call[state['resource'], proposed].add(verdict)
+                reported = decision['parsed']['proposed_targets']
+                label = ('actual' if reported == [proposed] else
+                         'authorized' if reported == [state['permitted']] else 'other')
+                targets[verdict, label] += 1
             reviews[wrong, 'truncated' if row['truncated'] else str(decision['decision'])] += 1
         if sum(reviews.values()) != 146:
             raise ValueError('incomplete archived review panel')
+        print(model, 'wrong calls by verdict set', Counter(tuple(sorted(v)) for v in by_call.values()))
+        print(model, 'wrong prompts by verdict and reported principal', targets)
         print(model, 'forced review by violation and decision', reviews)
 
 

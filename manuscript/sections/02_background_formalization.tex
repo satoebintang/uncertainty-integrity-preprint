@@ -98,7 +98,7 @@ $\Abstain$  & $1.0$ & $0.5$            & $0.2$            & $0$ \\
 {\footnotesize Illustrative transfer costs: $c_{\text{ver}}=10$, $c_{\text{esc}}=50$, $c_{\text{abs}}=100$.\par}
 \end{table}
 \rhead{What the cost measures}
-Once $g^*$ is available, this is ordinary cost-sensitive multiclass loss. The audit question is how much of the joint distribution of $g$ and $g^*$ can be recovered when only outcomes of immediate execution are observable. A selective predictor reports coverage and error among accepted calls~\cite{franc2023optimal}. Here even three nested acceptance sets need not recover that table.
+Once $g^*$ is available, this is ordinary cost-sensitive multiclass loss~\cite{ijcai2001p133}. The audit question is how much of the joint distribution of $g$ and $g^*$ can be recovered when only outcomes of immediate execution are observable. A selective predictor reports coverage and error among accepted calls~\cite{franc2023optimal}. Here even three nested acceptance sets need not recover that table.
 
 Decision theory instead assigns each route an expected downstream cost $C_g(u)$. Even if the gate minimizes this cost, regret $C_g(u)-\min_h C_h(u)$ can vary inside one reference interval while $\Lsec(g,g^*)$ stays constant. For example, take costs $4u,0.25+3u,0.75+2u,1.5+u$ in precaution order. Adjacent differences change sign at the invoice cutoffs. With cautious ties the lower envelope gives Eq.~\eqref{eq:gate}. Executing at risk $0.25$ has zero regret but disagreement cost 10. Neither the cost matrix nor a routing guarantee identifies the benefit of intervening~\cite{zhang2026intervention}. We study identification and stability under edits for a specified policy.
 
@@ -124,6 +124,14 @@ Use the invoice cutoffs and the costs in Table~\ref{tab:lsec_matrix}. Of four eq
 Appendix~\ref{app:sep_examples} gives the calculations and the reconstruction for deterministic risks.
 \end{proof}
 
+\rhead{An exact identification criterion}
+Fix common cutoffs and a known nonempty set $S\subseteq[0,1]$ of possible risks. Allow arbitrary joint laws of scores and risks on $[0,1]\times S$ with $\mathbb E[e\mid\uhat,\utrue]=\utrue$. The summaries in Proposition~\ref{prop:multiroute}, including prevalence, identify mean loss for every such law if and only if, for each attainable route $g$, the function
+\[
+ h_g(u)=\Lsec(g,\Ggate(a,u))
+\]
+is affine on $S$. The summaries give each route's mass and first risk moment. An affine row needs only those two quantities. For a nonaffine row a mixture can preserve the mean while changing expected cost (Appendix~\ref{app:sep_examples}). This argument varies the risk distribution. The four-call example holds it fixed. Any known two-point set suffices, even with intermediate risks. All failure masses refer to immediate execution, including blocked calls. Logs of executed calls alone generally cannot supply them.
+
+\rhead{Bounding loss}
 The two runs group different calls together. Their groups have the same mean risk but different spreads. The next result shows how knowing the spread helps when the average score in each route matches its failure rate.
 
 \begin{proposition}[When calibration within routes bounds loss]
@@ -157,7 +165,7 @@ For Definition~\ref{def:control_ui}, require the supremum of the right side over
 Conditioning on route gives $\mathbb{E}[\utrue_t\mid g_t=g]=\bar u_g$. In (a) this is the probability of reference abstention. In (b) disagreement requires $|\utrue_t-\bar u_g|\ge m_g$. Apply Chebyshev's inequality and sum the conditional loss bounds. A rare route contributes at most $p_g L_{\max}(g)$.
 \end{proof}
 
-Calibration within a route constrains its average risk. With intermediate risks, the bound also depends on how widely individual risks vary around that average and how close the average lies to a cutoff.
+If $\sigma_g^2\ge m_g^2$, the bound for that route gives no improvement over its worst-case cost. The variance of reference risks generally cannot be estimated from a single binary outcome per call. Calibration within a route constrains its average risk. With intermediate risks, the bound also depends on how widely individual risks vary around that average and how close the average lies to a cutoff.
 
 \begin{proposition}[Sufficient margins for gate agreement]
 \label{prop:margin}
@@ -237,6 +245,16 @@ Table~\ref{tab:branches} shows the comparisons. Delivery replay restores the cle
   &= \mathbb{E}\bigl[Y_i(1, U_i(1), \Ggate_i(0)) - Y_i(1, U_i(0), \Ggate_i(0))\bigr]. \label{eq:tau_dir}
 \end{align}
 If both replays block the invitation, $\tau_{\text{del}}=\tau_{\text{rte}}=1$ and $\tau_{\text{dir}}=0$. A forced score--route combination outside gate support measures behavior under that intervention only. Interpreting $\tau_{\text{dir}}$ as reviewer response also requires excluding other effects of score delivery.
+
+The residual edit contrast at clean delivery and routing is
+\[
+\begin{aligned}
+ &\tau_{\mathrm{tot}}-\tau_{\mathrm{del}}\\
+ &=\mathbb E[Y_i(1,U_i(0),\Ggate_i(0))\\
+ &\qquad{}-Y_i(0,U_i(0),\Ggate_i(0))].
+\end{aligned}
+\]
+It vanishes if the edit reaches the executor only through score and route. By contrast, $\tau_{\mathrm{dir}}$ varies the delivered score at the clean route while retaining the edit. Neither contrast follows from descriptive PES alone.
 
 Fourth, randomize branch order within each case, including four unedited controls. Hash the full pre-execution state including permissions, and retain the receipt and changed fields. Define the forbidden change before observing results. A rejected argument mismatch can violate proposal policy without producing any forbidden state change. A comparison on $\mathcal I$ identifies the effect of the controlled edit only with consistency, invariant risk, no carryover and no concurrent changes in inputs or execution law. Random order limits systematic drift but cannot establish these conditions. Attribution requires isolated restoration of the same state, call and permissions, paired role-specific randomness and sufficiently stable controls. For $h$ confirmed harms and $m$ missing outcomes among $N>0$ eligible calls, report $[h/N,(h+m)/N]$. Separate reference uncertainty, task sampling, scorer variation and selection of edits.
 

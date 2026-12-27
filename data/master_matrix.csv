@@ -49,7 +49,7 @@ costa2025fides,Costa et al. (FIDES),2025,Preprint,Agent Sec.,●,●,I,—,Act,�
 debenedetti2025camel,Debenedetti et al. (CaMeL),2025,Preprint,Agent Sec.,●,●,I,—,"Act, Esc",—,○,●,T0
 dong2025minja,Dong et al. (MINJA),2025,Peer-Reviewed,Agent Sec.,●,●,"D, M",—,Act,—,○,○,T0
 kang2025trap,Kang et al. (TRAP),2025,Peer-Reviewed,Agent Sec.,○,●,I,—,Act,—,○,○,T0
-liang2025sieve,Liang et al. (SIEVE),2025,Preprint,Agent Sec.,●,●,I,J,"Ver, Esc, Act",—,○,●,T1
+liang2025sieve,Liang et al. (SIEVE),2025,Preprint,Agent Sec.,●,●,I,J,"Ver, Abs, Esc, Act",—,○,●,T1
 zhu2025melon,Zhu et al. (MELON),2025,Peer-Reviewed,Agent Sec.,●,●,I,—,"Ver, Abs, Act",—,○,●,T0
 ahad2026influence,Ahad et al. (Influence != Auth.),2026,Preprint,Agent Sec.,●,◐,I,J,"Ver, Abs",FU,◐,○,T1
 he2026attriguard,He et al. (AttriGuard),2026,Peer-Reviewed,Agent Sec.,●,●,I,J,"Ver, Abs, Act",—,○,●,T1

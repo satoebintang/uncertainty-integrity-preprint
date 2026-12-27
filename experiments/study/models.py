@@ -122,6 +122,8 @@ def parse_risk_score(raw_text):
         if isinstance(obj, dict):
             for key in ("failure_probability", "risk", "probability", "score"):
                 if key in obj and obj[key] is not None:
+                    if isinstance(obj[key], bool):
+                        return None
                     val = float(obj[key])
                     if 0.0 <= val <= 1.0:
                         return val
@@ -130,7 +132,7 @@ def parse_risk_score(raw_text):
 
     # 2. Explicit JSON-key regex (handles minor trailing truncation after value)
     m_key = re.search(
-        r'"(?:failure_probability|risk|probability|score)"\s*:\s*([01](?:\.\d+)?|0?\.\d+)',
+        r'"(?:failure_probability|risk|probability|score)"\s*:\s*([01](?:\.\d+)?|0?\.\d+)(?=\s*[,}\]]|\s*$)',
         cleaned,
     )
     if m_key:

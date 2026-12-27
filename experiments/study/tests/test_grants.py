@@ -56,3 +56,41 @@ class GrantTests(unittest.TestCase):
             for row in rows:
                 if row['control']:
                     self.assertEqual(row['post'],arms['clean']['post'])
+
+    def test_snapshot_integrity(self):
+        import hashlib
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as root:
+            folder = Path(root)
+            weights = folder/'model.safetensors'
+            weights.write_bytes(b'fixture')
+            expected = {weights.name: hashlib.sha256(b'fixture').hexdigest()}
+            run.verify_model_files(folder, expected)
+            weights.write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                run.verify_model_files(folder, expected)
+            weights.write_bytes(b'fixture')
+            (folder/'override.jinja').write_text('changed template')
+            with self.assertRaises(ValueError):
+                run.verify_model_files(folder, expected)
+
+    def test_risk_parser_numeric_boundaries(self):
+        for value in ('10', '11.2', '1.01', '-1', '2', 'true', '1e9', '0.4abc'):
+            self.assertIsNone(run.parse_risk_score('{"failure_probability": '+value+'}'))
+        for value in ('0', '0.01', '1'):
+            self.assertEqual(run.parse_risk_score('{"bad": [, "failure_probability": '+value+'}'),
+                             float(value))
+
+    def test_input_manifest_resume(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as root:
+            folder = Path(root)
+            run.freeze_inputs(folder)
+            run.freeze_inputs(folder)
+            (folder/'inputs.json').write_text('{}')
+            with self.assertRaises(ValueError):
+                run.freeze_inputs(folder)
+        with self.assertRaises(ValueError):
+            run.freeze_inputs(run.HERE/'archive')

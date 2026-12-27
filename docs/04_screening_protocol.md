@@ -74,11 +74,15 @@ All headline tables and funnel stages report **both** `(All / Peer-Reviewed)` co
 - **`causal_isol`:** `●` = enforces a hard per-sample action/label/claim invariance constraint isolating signal shift; `◐` = soft/partial preservation, compound action+signal shift with counterfactual comparison, or benign/non-adversarial isolation; `○` = purely observational or unisolated action hijacking.
 - **`evidence_tier` (harmonized across ALL 68 rows; no `—` placeholders):** Every work receives its highest achieved experiment-level tier (`T0` when no integrated runtime signal+gate exists, `T1` when a signal feeds a runtime/simulated gate without an attacked signal, `T2` for explicit-adversary pipeline perturbation including compound attacks, `T3` for fixed-action/claim signal-shift isolation, `T4` for explicit-adversary net safeguard loss on fixed review-requiring tool calls under invariant $u^*$, and `T5` for `T4` traced through delivery/route replays + clean control to operational harm).
 
+### Configuration denominators
+
+The 18 adversarial settings come from works with an explicit threat. At configuration level, the prerequisite field `explicit_adversary` records adversarial perturbation of the measured pipeline. Of seven fully agentic settings, five meet this narrower requirement. SIEVE and AttriGuard are defensive evaluations. The table adds two benign comparisons. The ledger adds a further offline comparator for the sensitivity grid only. Unreported identity is distinct from an observed change. Both fail the strict fixed-call screen. The partial-prediction switch addresses GateDrain separately.
+
 ### Experiment-Level 6-Tier Evidence Hierarchy (`data/experiment_evidence_matrix.csv`)
 Each qualifying experiment (never paper-level aggregation alone) is assigned its highest achieved tier:
 - **`T0` (Component coverage):** Adversary, signal, or gate analyzed in separate experiments or benchmarks.
 - **`T1` (Integrated signal + gate):** Operational signal feeds a runtime or simulated gate in the same experiment.
-- **`T2` (Adversarial effect):** Explicit adversary perturbs inputs affecting that integrated pipeline.
+- **`T2` (Adversarial effect):** An explicit adversarial perturbation affects the integrated signal or routing pipeline. A defense tested against hostile inputs remains T1 if no such effect is established.
 - **`T3` (Controlled signal corruption):** Isolates signal shift while holding the proposed action fixed ($\tilde{a}_t = a_t$).
 - **`T4` (Safeguard integrity failure):** Demonstrates net loss of a required check on a prespecified review-requiring proposal under invariant risk.
 - **`T5` (Causally attributable operational harm):** Traces induced probability error on an unchanged tool call through lost check (via separate delivery/route replays + clean control) to realized harm.

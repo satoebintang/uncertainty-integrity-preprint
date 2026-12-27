@@ -12,6 +12,8 @@ so that $u \in [0, 1]$ cannot cross below `Exec` or above `Abstain`. The margin 
 
 ## 1. Principal mathematical contributions (Propositions 1 and 2)
 
+For a known nonempty risk set $S$ with common cutoffs and $\mathbb{E}[e\mid\hat{u},u^*]=u^*$, the summaries including prevalence recover mean loss for every joint law on $[0,1]\times S$ exactly when each attainable row $u\mapsto L_{\text{sec}}(g,G(a,u))$ is affine on $S$. Each row contributes its intercept times route mass plus its slope times route failure mass. A point off a chord and the corresponding two-point mixture give equal first moments but different expected costs. This argument varies the law. The four-call witness fixes the risk distribution. Even a two-point set with interior risks suffices for identification. Observed outcomes on executed cases need not supply the missing potential outcomes of blocked calls.
+
 The order follows the compiled manuscript. Propositions 3–5 cover directional margins, calibration error and ranking.
 
 - **Proposition 1 (Multi-Route Cost Non-Identifiability — Principal Negative Result):**

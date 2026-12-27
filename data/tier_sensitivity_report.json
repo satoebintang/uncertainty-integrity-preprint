@@ -1,4 +1,5 @@
 {
+  "fully_agentic_pipeline_adversary": 5,
   "rules": [
     "candidate",
     "partial-fixed",

@@ -2,6 +2,8 @@
 
 Evaluated `128` combinations of 7 interpretive classification rules over the frozen `68`-work snapshot (`18` adversarial configurations, `2` comparison audits, plus `xiao2026abstention` offline-judge comparator).
 
+Of seven fully agentic adversarial settings, five record a pipeline adversary. SIEVE and AttriGuard test defenses against injection without demonstrating an adversarial effect on their decision signal. Oh E1 has unreported call identity and risk invariance. The unknown-risk switch requires a fixed proposal first.
+
 These are scope and prerequisite checks on one set of recorded observations. For each combination, the script recomputes the upper-tier screens from `data/experiment_prerequisites_v2.csv` without using recorded tier labels. The switches may admit a proxy for a fixed call. Even under that relaxation, T4+ requires verified invariant risk, a runtime signal, a gate, an explicit adversary and net loss of a safeguard. T5 also requires delivery and route replay, a clean control and confirmed harm. Unreported risk contributes only to the possible count. No selected configuration reports net safeguard loss under this rubric. The grid cannot detect miscoding of that shared observation or substitute for independent recoding.
 
 ## Interpretive Switches Tested

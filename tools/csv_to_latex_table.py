@@ -191,7 +191,7 @@ def build_experiment_table():
             r"\caption{Experiment-level 6-tier evidence hierarchy (\texttt{T0}--\texttt{T5}) across all "
             r"15 explicit-adversary works combining any runtime signal (\texttt{V/L/S/J/R}) and gate "
             r"(18 adversarial configurations, splitting multi-experiment papers including Oh's App.~A safety-review gate), "
-            r"plus 2 close fixed-claim/benign audits (20 rows total). \textbf{Pub.}: PR = peer-reviewed, Pre = preprint. "
+            r"plus 2 benign comparisons. Unv. means unverified call identity. \textbf{Pub.}: PR = peer-reviewed, Pre = preprint. "
             r"\textbf{Role}: Atk = attacked signal, Def = defensive verifier, Cas = cascade router, Aud = benign audit. "
             r"\textbf{Gate}: Cat. = native categorical, Prob. = probability-mapped, Scal. = scalar threshold, "
             r"Sim. = simulated, Post. = posterior. No audited adversarial configuration establishes \texttt{T4} or \texttt{T5} "

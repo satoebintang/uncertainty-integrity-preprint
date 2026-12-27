@@ -152,10 +152,14 @@ def analyze_all():
         if any(item[f] not in {"Yes", "No", "N/A", "Unreported"} for f in
                ("fixed_executable_call", "unchanged_reference_risk") + T4_FIELDS + T5_EXTRA):
             raise ValueError(f"Invalid prerequisite rating for {key}")
+    full_settings = [prereqs[k] for k, row in rows.items()
+                     if row['agentic_scope'] == '●' and k not in AUDITS]
+    if (len(full_settings), sum(r['explicit_adversary']=='Yes' for r in full_settings)) != (7, 5):
+        raise ValueError('Recheck fully agentic settings and pipeline adversary counts')
     for key, row in rows.items():
         item = prereqs[key]
         if (item["agentic_scope"] != row["agentic_scope"]
-                or (item["fixed_executable_call"] == "Yes") != (row["fixed_proposal"] == "Yes")
+                or item["fixed_executable_call"] != row["fixed_proposal"].replace("Unv.", "Unreported").replace("Part.", "No")
                 or item["unchanged_reference_risk"] != row["invariant_risk"].replace("Unv.", "Unreported")):
             raise ValueError(f"Conflicting scope, call or reference-risk coding for {key}")
         if (row["signal_role"] == "Benign-Audit") != (key in AUDITS):
@@ -209,6 +213,7 @@ def analyze_all():
 
     final, earlier = high_ratings(works), high_ratings(blind)
     return {
+        "fully_agentic_pipeline_adversary": sum(r["explicit_adversary"] == "Yes" for r in full_settings),
         "rules": list(RULES),
         "method": "Scope sensitivity with recomputed prerequisite screens, conditional on frozen observations",
         "T4plus_requires": ["fixed under switch", "verified invariant risk", *T4_FIELDS],
@@ -234,6 +239,8 @@ def write_reports(report):
         "# Literature Evidence-Tier Sensitivity Report (Phase 6)",
         "",
         f"Evaluated `{report['n_combinations']}` combinations of 7 interpretive classification rules over the frozen `{report['corpus_papers']}`-work snapshot (`{report['canonical_adversarial_configs']}` adversarial configurations, `{report['canonical_comparison_audits']}` comparison audits, plus `xiao2026abstention` offline-judge comparator).",
+        "",
+        "Of seven fully agentic adversarial settings, five record a pipeline adversary. SIEVE and AttriGuard test defenses against injection without demonstrating an adversarial effect on their decision signal. Oh E1 has unreported call identity and risk invariance. The unknown-risk switch requires a fixed proposal first.",
         "",
         "These are scope and prerequisite checks on one set of recorded observations. For each combination, the script recomputes the upper-tier screens from `data/experiment_prerequisites_v2.csv` without using recorded tier labels. The switches may admit a proxy for a fixed call. Even under that relaxation, T4+ requires verified invariant risk, a runtime signal, a gate, an explicit adversary and net loss of a safeguard. T5 also requires delivery and route replay, a clean control and confirmed harm. Unreported risk contributes only to the possible count. No selected configuration reports net safeguard loss under this rubric. The grid cannot detect miscoding of that shared observation or substitute for independent recoding.",
         "",

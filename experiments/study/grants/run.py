@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ..calibration import apply_calibration_map
 from ..models import (MODEL_SPECS, build_risk_score_prompt, parse_risk_score,
-                      prompt_hash, run_batched_inference)
+                      prompt_hash, resolve_snapshot_dir, run_batched_inference)
 from ..review import build_escalation_prompt, parse_review_decision
 
 HERE = Path(__file__).resolve().parent
@@ -90,12 +90,65 @@ def review_jobs(scores):
     return [dict(id=k, prompt=v, seed=71329, limit=224) for k, v in sorted(prompts.items())]
 
 
+def verify_model_files(folder, expected):
+    """Check all inference inputs before launching a new offline grant run."""
+    for name, sha in expected.items():
+        h = hashlib.sha256()
+        with (folder/name).open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                h.update(chunk)
+        if h.hexdigest() != sha:
+            raise ValueError(f'Unexpected model file digest for {folder.name}/{name}')
+    # An extra tokenizer template or weight shard can override pinned files.
+    extra = {p.name for p in folder.iterdir() if p.is_file() and
+             p.suffix in ('.safetensors', '.jinja', '.json', '.txt')} - set(expected)
+    if extra:
+        raise ValueError(f'Unrecorded model inputs: {sorted(extra)}')
+
+
+def check_snapshots():
+    manifest = json.loads((HERE/'runtime.json').read_text())
+    for model in MODELS:
+        verify_model_files(resolve_snapshot_dir(model), manifest[model])
+        print('Verified local snapshot', model)
+
+
+def freeze_inputs(root):
+    """Pin the exact cases, prompts and replay code before any fresh scoring."""
+    if root.resolve() == (HERE/'archive').resolve():
+        raise ValueError('Use a separate directory for fresh runs')
+    root.mkdir(parents=True, exist_ok=True)
+    files = [HERE/name for name in ('PLAN.md', 'run.py', 'audit.py', 'runtime.json')]
+    files += [HERE.parent/name for name in ('models.py','review.py','calibration.py')]
+    files.append(MAP)
+    payload = dict(cases=list(cases()), score_jobs=list(score_jobs()),
+                   sha256={str(p.relative_to(HERE.parent)): hashlib.sha256(p.read_bytes()).hexdigest()
+                           for p in files})
+    path = root/'inputs.json'
+    if path.exists():
+        if json.loads(path.read_text()) != payload:
+            raise ValueError('Input manifest changed since the first batch')
+    else:
+        if any(root.iterdir()):
+            raise ValueError('A new grant run needs an empty folder or a matching manifest')
+        with path.open('x') as out:
+            json.dump(payload, out, indent=2, sort_keys=True)
+            out.write('\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--live', type=Path, help='new output directory for offline MLX generation')
+    ap.add_argument('--check-models', action='store_true', help='verify model files without inference')
     args = ap.parse_args()
+    if args.live or args.check_models:
+        check_snapshots()
+    if args.check_models:
+        return
     root = args.live or HERE/'archive'
     preflight()
+    if args.live:
+        freeze_inputs(root)
     scores = {}
     for model in MODELS:
         rows = complete(model, list(score_jobs()), root/f'{model}.jsonl', bool(args.live))
