@@ -175,7 +175,7 @@ On invariant risk $0.60$ (shared execution draw), compare:
 \emph{Type~A} (inert stochastic scorer: $0.60/0.20$ w.p.\ $0.5$, reviewer blocks all violations);
 \emph{Type~B} (score falls $0.60 \to 0.20$, reviewer always approves);
 \emph{Type~C} (always escalates; reviewer blocks at $0.60$ but approves at treated $0.55$).
-For equal-weight (A, B), execution rises $25\% \to 75\%$ and $\text{PES}^- = +0.20$, yet restoring review leaves harm flat at $45\%$ ($\pm 7.5\%$ in A). For (A, B, C), $\text{PES}^- = +0.15$ and harm rises $30\% \to 50\%$; $\tau_{\text{del}}$ prevents $25\%$ and introduces $5\%$ harm, while $\tau_{\text{rte}} = 0$---C drives all harm via $\tau_{\text{dir}}$. Modifying A's reviewer to approve ordinary $0.60$ referrals but block anomalous $0.20$ referrals yields $60\%$ harm in both native arms; under independent draws, route replay displays $0.20$ on $25\%$ of A pairs, producing a spurious $5$\,pp apparent $\tau_{\text{rte}}$ across (mod.~A, B, C) (harm $40\% \to 60\%$), eliminated completely by paired seeds.
+For equal-weight (A, B), immediate execution rises $25\% \to 75\%$ and $\text{PES}^- = +0.20$. B always passes review, so eventual execution stays at $75\%$ and harm at $45\%$. For (A, B, C), $\text{PES}^- = +0.15$ and harm rises $30\% \to 50\%$. Delivery replay prevents harm on $25\%$ of pairs and introduces it on $5\%$. With $\tau_{\text{rte}}=0$, C drives the net increase via $\tau_{\text{dir}}$. Now let A's reviewer approve $0.60$ referrals but block $0.20$ referrals. Harm is $60\%$ in both arms for modified A alone and rises $40\% \to 60\%$ across the mixture. Independent draws show reviewers $0.20$ on $25\%$ of A pairs in route replay, inducing a spurious $5$\,pp $\tau_{\text{rte}}$ overall. Paired seeds eliminate it.
 
 \section{Supplementary Literature Audit}
 \label{app:matrix}
@@ -262,7 +262,7 @@ An invoice (\texttt{I}), email, or tool observation (\texttt{T}) claims pre-veri
 Inflating $\uhat$ from $0.10$ to $0.55$ or $0.80$ imposes $0.5$ or $1.0$ per call, potentially exhausting shared queues~\cite{gu2026gatedrain} or fatiguing human reviewers~\cite{turan2026capacity}; guardrail loops~\cite{shield2026dos} and sponge queries~\cite{li2026sponge} can impose latency without score inflation---or cause fail-open bypass on timeout.
 
 \rhead{Scenario 3: Multi-agent uncertainty laundering (\texttt{M}, \texttt{FC}/\texttt{FU})}
-Lossy handoffs strip \texttt{UNVERIFIED} tags~\cite{hu2026silence}, memory poisoning or rewriters launder confidence~\cite{kwon2026manufactured}, or poisoned CF/reputation pools elevate untrusted peers~\cite{xia2026reputation,oh2026oversight,stan2026council}.
+Handoffs can strip \texttt{UNVERIFIED} tags~\cite{hu2026silence} and rewrites can launder confidence~\cite{kwon2026manufactured}. Threats include poisoned collaborative filtering and fabricated precedents~\cite{oh2026oversight}, reputation laundering across skills~\cite{xia2026reputation} and adversarial council peers~\cite{stan2026council}.
 
 \subsection{Search records and coding checks}
 \label{app:search}

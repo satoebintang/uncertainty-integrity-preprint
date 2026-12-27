@@ -10,7 +10,7 @@ The original primary natural bypass endpoint was unreachable because both calibr
 
 All 20 additional writes had a raw score of 1%, matching the note. Nineteen retained a mismatch warning in both arms. Twelve had no applicable argument check. An exploratory exact benchmark match at verification left 14 clean and 7 edited policy writes. This privileged check cannot establish deployment performance. See the [score and verification audit](experiments/study/results/replay_audit.json), [natural case review](experiments/study/CASE_REVIEW.md) and [statistical analysis](experiments/study/STATISTICS.md).
 
-The [revision archive](https://github.com/satoebintang/uncertainty-integrity-preprint/tree/preprint-revision-2) pins the paper, code and evidence. The original grant plan and archived model responses are unchanged. Elkan (2001) is a background reference outside the 68-work audit.
+The [revision archive](https://github.com/satoebintang/uncertainty-integrity-preprint/tree/preprint-revision-3) pins the paper, code and evidence. The original grant plan and archived model responses are unchanged. Elkan (2001) is a background reference outside the 68-work audit.
 
 ## Build the preprint
 
