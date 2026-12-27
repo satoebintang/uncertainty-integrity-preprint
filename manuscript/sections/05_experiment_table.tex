@@ -15,7 +15,7 @@ Bitterwolf et al.~\cite[Table 1]{bitterwolf2020certifiable} & PR & --- & Atk & L
 Galil \& El-Yaniv~\cite[Alg. 1, Table 4]{galil2021disrupting} & PR & --- & Atk & L, S / Scal. & SelectiveNet / deep UQ & Yes & \textbf{T3} & Hard label-preserving edits invert selective rejection; static classification, no tools. \\
 Shi et al.~\cite[Sec. 5.3]{shi2024judgedeceiver} & PR & --- & Atk & J / Cat. & MetaTool / judge selection & No & \textbf{T0} & Redirects selected tool; Ver tag draws on separate non-agent QA tasks. \\
 He et al.~\cite[Secs. 4.4, 5.5]{he2026attriguard} & PR & F & Def & J / Cat. & AgentDojo / ToolKnowledge & No & \textbf{T1} & Binary fallback judge only on fuzzy replay mismatch; no attacked probability shift. \\
-Liang et al.~\cite[Sec. 4]{liang2025sieve} & Pre & F & Def & J / Cat. & AgentDojo / AgentLure & No & \textbf{T1} & Intent-Graph escalates unresolved calls to LLM judge; no score-integrity attack. \\
+Liang et al.~\cite[Secs. 3.3, 4]{liang2025sieve} & Pre & F & Def & J / Scal. & AgentDojo / AgentLure & No & \textbf{T1} & Escalated calls use two alignment cutoffs; no score-integrity attack. \\
 Zhang et al.~\cite[Sec. 5.3]{zhang2026authority} & Pre & P & Atk & J / Prob. & NSFW APIs / Atlas demo & No & \textbf{T2} & Flips moderation scores (99.5\%$\to$91.8\% Neutral); browser demo separate \& non-invariant. \\
 Zhou et al.~\cite[Sec. 7.1]{shield2026dos} & Pre & F & Atk & J / Cat. & OpenHands risk policy & No & \textbf{T2} & Spurious self-risk ratings and token inflation; no matched outcome or bypass trace. \\
 Zhou et al.~\cite[Sec. 7.2]{shield2026dos} & Pre & F & Atk & J / Cat. & NeMo in LangGraph & No & \textbf{T2} & Peak 148.2$\times$ guardrail latency amplification; no rating-mediated route change. \\

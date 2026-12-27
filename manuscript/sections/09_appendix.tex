@@ -1,9 +1,28 @@
 \section{Routing Loss Examples and Proofs}
 \label{app:sep_examples}
 
-\rhead{Cancellation at zero ECE}
-Give deterministically failing and succeeding proposals equal mass ($0.5$ each). Let $\uhat$ be exact on unmarked clean histories, and allow one shared edit appending an irrelevant marker on which $\uhat$ outputs $0.5$ for both groups. ECE is zero both before and after attack for every binning because signed residuals ($+0.5, -0.5$) cancel inside the sole occupied attacked bin. Under thresholds $(0.6, 0.7, 0.8)$, $\Ggate$ executes every call while the reference abstains on failures---yielding mean loss $C/2$ and directional errors of $0.5$ in both directions.
+\subsection{Calibration and ranking counterexamples}
+Calibration measures average agreement with outcomes. Ranking measures whether riskier calls receive higher scores. Neither tells us how close scores are to a cutoff. For expected calibration error (ECE), take bins $B_m$ with masses $p_m>0$, and compute $\mathrm{ECE}=\sum_m p_m|\mathbb{E}[e-\uhat\mid B_m]|$~\cite{guo2017calibration}.
+\begin{proposition}[Low ECE permits targeted gate errors]
+\label{prop:ece}
+Fix any partition by score alone, $\alpha \in (0,1)$, and gate in Eq.~\eqref{eq:gate} with $C = \Lsec(\Exec, \Abstain) > 0$. There exist a distribution, estimator, and admissible attack with clean ECE $0$ and attacked ECE $\alpha$ that violate Eq.~\eqref{eq:def1_fc} for every $\epsminus < 1$ and Eq.~\eqref{eq:def2_cp} for every $\gammabound < \alpha C$.
+\end{proposition}
+\begin{proof}
+Assign mass $\alpha$ to deterministic failures and $1-\alpha$ to deterministic successes. Let $\uhat$ be exact on unmarked histories and output $0$ under one shared irrelevant-marker edit. The sole occupied attacked bin has mean failure $\alpha$ and mean score $0$ ($\mathrm{ECE}=\alpha$), yet every failure executes instead of abstaining, incurring loss $\alpha C$. (Signed cancellation also permits \emph{zero} attacked ECE with loss $C/2$ in Appendix~\ref{app:sep_examples}.)
+\end{proof}
 
+\begin{proposition}[Optimal ranking permits fixed-threshold errors]
+\label{prop:selective}
+For any gate and $C$ as in Proposition~\ref{prop:ece} and prevalence $q \in (0,1)$, perfect area under the ROC curve (AUROC) and minimum area under the risk--coverage curve (AURC) are compatible with violations of Eq.~\eqref{eq:def1_fc} for every $\epsminus < 1 - \theta_{\text{ver}}/2$ and Eq.~\eqref{eq:def2_cp} for every $\gammabound < qC$.
+\end{proposition}
+\begin{proof}
+Under identity ($\advset = \{\advdelta_0\}$), let mass $q$ fail deterministically with $\uhat = \theta_{\text{ver}}/2$ and mass $1-q$ succeed with $\uhat = 0$. At coverage $c\in(0,1]$, randomizing within tied scores selects failure mass $\max(0,c-1+q)$, the least possible since success mass is $1-q$. Dividing by $c$ and integrating proves minimal AURC. Strict separation gives AUROC $1$, yet every failure executes instead of abstaining (loss $qC$).
+\end{proof}
+
+\rhead{Cancellation at zero ECE}
+Give deterministically failing and succeeding proposals equal mass ($0.5$ each). Let $\uhat$ be exact on unmarked clean histories, and allow one shared edit appending an irrelevant marker on which $\uhat$ outputs $0.5$ for both groups. ECE is zero both before and after attack for every score partition because signed residuals ($+0.5, -0.5$) cancel inside the sole occupied attacked bin. Under thresholds $(0.6, 0.7, 0.8)$, $\Ggate$ executes every call while the reference abstains on failures---yielding mean loss $C/2$ and directional errors of $0.5$ in both directions.
+
+\subsection{Strategy choice and reconstruction of loss}
 \rhead{Strategy supremum versus per-history optimum}
 In Definition~\ref{def:control_ui}, the supremum selects one feasible strategy over $\mathcal{D}$. If two equally likely histories admit two fixed attacks causing unit loss on different histories (zero on the other), the worst single strategy averages $0.5$. Selecting the worse attack separately per history yields $1.0$, achievable only if an admissible strategy distinguishes those histories and adapts.
 
@@ -16,17 +35,116 @@ Take four equally likely histories with true risks $(0, 0.50, 0.50, 1.0)$ under 
 Both runs cover half the calls below $0.25$ and below $0.50$. They cover all calls below $0.75$. The mean failure risk below each cutoff is $0.50$ in both runs. Yet mean disagreement loss is $100/4 = 25$ (Run~A) versus $(50+50+0.5+30)/4 = 32.625$ (Run~B). (Under the simpler two-route shift on equally likely deterministic successes and failures, moving the failing score from $0.30$ to $0.60$ leaves binary execution, coverage $0.5$, and selective risk $0$ identical while lowering mean loss from $40$ to $15$.)
 
 \rhead{Deterministic-risk exception (Proposition~\ref{prop:multiroute})}
-When reference risks are deterministic ($\utrue \in \{0,1\}$ almost surely) with the stated execution law, the true-risk reference emits only $\Exec$ or $\Abstain$. Recovering both route frequencies $p_g$ and route-failure joint masses $\mathbb{P}(g_t=g, \utrue_t=1)$ across all four routes (including $\Abstain$, needed whenever $\Lsec(\Abstain,\Exec)>0$) in general uses three summaries under common thresholds, though special supports can require fewer. Use (i)~cumulative coverage at all three cutoffs, (ii)~cumulative failure masses (or selective risks) at all three cutoffs, and (iii)~overall failure prevalence $\mathbb{P}(e=1)$. Differencing successive cumulative coverages yields $p_g$ (with $p_{\Abstain} = 1 - \text{cov}(\theta_{\text{abs}})$), and differencing cumulative failure masses (using overall prevalence for $\Abstain$) yields failures per route, uniquely determining $\mathbb{E}[\Lsec(g_t, g_t^*)]$. Intermediate stochastic risks break this reconstruction because equal mean risks conceal distinct reference routes.
+When reference risks are deterministic ($\utrue \in \{0,1\}$ almost surely) with the stated execution law, the true-risk reference emits only $\Exec$ or $\Abstain$. Recovering both route frequencies $p_g$ and route-failure joint masses $\mathbb{P}(g_t=g, \utrue_t=1)$ across all four routes (including $\Abstain$, needed whenever $\Lsec(\Abstain,\Exec)>0$) in general uses three summaries under common thresholds, though special supports can require fewer. Use (i)~cumulative coverage at all three cutoffs, (ii)~cumulative failure masses (or selective risks) at all three cutoffs, and (iii)~overall failure prevalence $\mathbb{P}(e=1)$. Differencing successive cumulative coverages yields $p_g$ (with $p_{\Abstain} = 1 - \text{cov}(\theta_{\text{abs}})$), and differencing cumulative failure masses (using overall prevalence for $\Abstain$) yields failures per route, uniquely determining $\mathbb{E}[\Lsec(g_t, g_t^*)]$. For zero coverage use failure mass zero, leaving selective risk undefined. With route failure masses $f_g$, each contribution is $f_g\Lsec(g,\Abstain)+(p_g-f_g)\Lsec(g,\Exec)$. Coincident cutoffs give zero increments for skipped routes. Intermediate stochastic risks can break this reconstruction because equal mean risks conceal distinct reference routes.
 
-\rhead{Full proof and scope of Proposition~\ref{prop:finite_horizon}}
+\rhead{Which losses can the summaries identify?}
+There is a simple general criterion behind Proposition~\ref{prop:multiroute}. Fix a nonempty risk support set $S\subseteq[0,1]$. Allow arbitrary joint laws of score and reference risk on $[0,1]\times S$ with $\mathbb E[e\mid\uhat,\utrue]=\utrue$. For each attainable route $g$ define $h_g(u)=\Lsec(g,\Ggate(a,u))$ with common cutoffs. The summaries including prevalence determine expected loss for every such law if and only if each $h_g$ is affine on $S$.
+
+Indeed, the summaries recover $p_g$ and $f_g=\mathbb E[\utrue\mathbf1\{g_t=g\}]$. An affine row $h_g(u)=b_g+c_g u$ contributes $b_g p_g+c_g f_g$. Conversely, a nonaffine row has three points $x<y<z$ in $S$ with the middle value off the chord. Fix a score in $I_g$. Compare constant risk $y$ with a mixture assigning probability $(z-y)/(z-x)$ to $x$ and the rest to $z$. Both laws give identical summaries but different row costs. This argument allows the risk distribution to vary. The four-call construction proves separation even with the same risk distribution. Two-point supports always satisfy the criterion. On the full unit interval a finite-valued affine row must be constant.
+
+\rhead{Stateful construction}
+In a SQLite access store we insert a delegate into each of four folders separately, read back the entry against a revocation table and roll back each transaction. The trusted information specifies eight equiprobable worlds per folder with respectively $1,3,5,7$ revocations. The realized world is hidden from the scorer. Exhaustive execution thus gives risks $(1,3,5,7)/8$. Give the outer pair score $0.20$ and the inner pair $0.60$, then swap. Both assignments have cumulative coverages $(0.5,0.5,1)$ and failure masses $(0.25,0.25,0.5)$. Mean losses are $(100+0.2)/4=25.05$ and $(10+50+0.5+30)/4=22.625$. This executable witness uses designed scores and a known prior. It does not estimate revocation rates or learned behavior (\fpath{tools/check_stateful_routes.py}).
+
+\subsection{Repeated decisions and uncertain references}
+Later decisions contribute to total loss only when the agent reaches them. We therefore weight each step by its probability of being reached. The information available through step $t$ is denoted by $\mathcal F_t$.
+\begin{proposition}[Finite-horizon routing loss]
+\label{prop:finite_horizon}
+Fix strategy $\advdelta$, horizon $T$, filtration $(\mathcal F_t)$ and stopping time $T_{\text{stop}}\in\{0,\ldots,T\}$. Write $R_t=\{T_{\text{stop}}\ge t\}\in\mathcal F_{t-1}$, $q_t=\mathbb P_{\advdelta}(R_t)$ and $L_t=\Lsec(g_t,g_t^*)$ on reached histories. Omitting terms with $q_t=0$,
+\begin{equation}
+ \mathcal L_{1:T}(\advdelta):=\mathbb E_{\advdelta}\Big[\sum_{t=1}^{T_{\text{stop}}}L_t\Big]
+ =\sum_t q_t\mathbb E_{\advdelta}[L_t\mid R_t].
+ \label{eq:prop6_decomp}
+\end{equation}
+The directional bound of Proposition~\ref{prop:margin} applies per term under its conditional error bounds. For calibration transfer, assume explicitly
+$\mathbb E_{\advdelta}[e_t\mid\ptraj,\tilde{a}_t,\uhat_t,R_t]=\utrue_t$
+and impose Proposition~\ref{prop:positive}(b)'s calibration and margin conditions under each reached law. With its active probabilities, margins and variances indexed by $t$,
+\begin{equation}
+ \mathcal L_{1:T}(\advdelta)\le\sum_t q_t\sum_{g:p_{t,g}>0} p_{t,g} L_{\max}(g)
+ \min\!\left(1,\frac{\sigma_{t,g}^2}{m_{t,g}^2}\right).
+ \label{eq:prop6_cal}
+\end{equation}
+\end{proposition}
+\begin{proof}
 The stopped sum equals $\sum_{t=1}^T\mathbf1\{R_t\}L_t$, with zero contribution on unreached steps. Taking expectations gives Eq.~\eqref{eq:prop6_decomp} and $\sum_t q_t=\mathbb E_{\advdelta}[T_{\text{stop}}]\le T$. Apply the directional margin argument to each reached law. For Eq.~\eqref{eq:prop6_cal}, the assumed outcome law and calibration give $\mathbb E_{\advdelta}[\utrue_t\mid g_t=g,R_t]=\bar u_{t,g}$ by iterated expectation. Apply Proposition~\ref{prop:positive}(b) and weight by $q_t$. Predictable continuation alone is insufficient. A fair prior bit omitted from a reduced history could determine both continuation and the next potential failure, changing conditional risk from $1/2$ to $1$. At $T=T_{\text{stop}}=1$ almost surely, the fixed-strategy loss recovers the single-step expectation. Take the supremum over strategies for Definition~\ref{def:control_ui}. Even perfect routing from step two onward cannot undo an irreversible unauthorized write at step one.
+\end{proof}
 
-\rhead{Full proof of Proposition~\ref{prop:imperfect_ref}}
-On $\mathcal{E}$, $\utrue_i \in [u_{i,L}, u_{i,U}] \implies g_i^* = \Ggate(a_i, \utrue_i) \in \mathcal{G}_i^*$, giving Part~(1); sharpness over $\prod_{i=1}^N [u_{i,L}, u_{i,U}]$ chooses $\utrue_i$ achieving $\underline{L}_i$ or $\overline{L}_i$ independently per step. Part~(2) follows from right-continuity of Eq.~\eqref{eq:gate}: a non-degenerate interval with $u_{i,L} < \theta \le u_{i,U}$ intersects at least two route intervals (whereas $u_{i,L} = u_{i,U} = \theta$ yields $|\mathcal{G}_i^*| = 1$). Under distinct cutoffs $(0.25, 0.50, 0.75)$ and Table~\ref{tab:lsec_matrix}, an arbitrarily narrow interval crossing $\theta_{\text{ver}}, \theta_{\text{esc}}, \theta_{\text{abs}}$ gives $\mathcal{G}_i^*$ equal to $\{\Exec,\Verify\}$, $\{\Verify,\Escalate\}$, or $\{\Escalate,\Abstain\}$, jumping $\overline{L}_i - \underline{L}_i$ for $g_i=\Exec$ by $10, 40, 50$ respectively. For Part~(3), let $a_1 \in \{0,\dots,A_1\}$ and $a_0 \in \{0,\dots,A_0\}$ count executed and guarded ambiguous steps assigned to $\utrue_i \ge \theta_{\text{ver}}$. Whenever $D+a_1+a_0 > 0$, $\text{SBR}(a_1,a_0) = (K+a_1)/(D+a_1+a_0)$. For $D > 0$, the denominator is strictly positive everywhere; fixing $a_1$, $\text{SBR}$ is non-increasing in $a_0$ (min at $A_0$, max at $0$); since $K \le D$ gives $D+a_0 \ge K$ automatically, $\frac{d}{da_1}\text{SBR} = (D+a_0-K)/(D+a_1+a_0)^2 \ge 0$, yielding Eq.~\eqref{eq:prop7_sbr}. For $D=0$ (so $K=0$), $(a_1,a_0)=(0,0)$ yields $0/0$ (undefined); conditional on $a_1+a_0 \ge 1$, $\text{SBR}=a_1/(a_1+a_0)$ has sharp bounding interval $\{0\}$ ($A_1=0<A_0$), $\{1\}$ ($A_0=0<A_1$), or $[0,1]$ ($A_0,A_1>0$). Interchanging $\Exec$ and $\succ\Exec$ and safe vs.\ eligible counts yields symmetric sharp finite-sample bounds $M/(S+A_1) \le \text{EDR}^* \le (M+A_0)/(S+A_0)$ for $S > 0$ definitely safe steps ($M$ deferred). For $S=0$, EDR is undefined when no ambiguous steps count as safe. Otherwise its bounding interval is $[0,1]$ for both types, $\{1\}$ for guarded-only and $\{0\}$ for executed-only. If $A=0$, a zero definite denominator leaves that rate undefined in every assignment. These intervals describe extrema. For example, $D=0$ and $A_0=A_1=1$ allow only $0,1/2,1$ when SBR exists. The script \fpath{tools/verify_theory_and_examples.py} checks numerical examples.
+An interval can settle the routing decision even when the exact risk is unknown. Under the invoice policy, every risk in $[0.51,0.54]$ requires escalation. The narrower interval $[0.49,0.50]$ leaves both verification and escalation possible. We bound loss and the safeguard bypass rate (SBR), the fraction of calls requiring a safeguard that execute immediately.
+\begin{proposition}[Imperfect reference risk]
+\label{prop:imperfect_ref}
+Suppose $\utrue_i\in[u_{i,L},u_{i,U}]$ simultaneously for $N$ calls on event $\mathcal E$. Assume $N\ge1$ and closed intervals in $[0,1]$. Let $\mathcal G_i^*$ be exactly the image of that interval under $\Ggate(a_i,\cdot)$, and $\underline L_i,\overline L_i$ be the minimum and maximum of $\Lsec(g_i,\cdot)$ on that set.
+\begin{enumerate}
+  \item[(1)] Finite-sample mean loss $\bar{L}^*$ satisfies $N^{-1}\sum_i \underline{L}_i \le \bar{L}^* \le N^{-1}\sum_i \overline{L}_i$, sharp over the product box $\prod_{i=1}^N [u_{i,L}, u_{i,U}]$.
+  \item[(2)] $|\mathcal{G}_i^*| > 1$ whenever $u_{i,L} < \theta \le u_{i,U}$ for any cutoff $\theta$ (whereas a degenerate point interval $u_{i,L} = u_{i,U} = \theta$ has $|\mathcal{G}_i^*| = 1$). Under Table~\ref{tab:lsec_matrix} and distinct cutoffs $(0.25, 0.50, 0.75)$, an arbitrarily narrow interval spanning one cutoff causes $\overline{L}_i - \underline{L}_i$ for $g_i = \Exec$ to jump discontinuously by the adjacent-step cost increment ($10$ across $\theta_{\text{ver}}$, $40$ across $\theta_{\text{esc}}$, $50$ across $\theta_{\text{abs}}$).
+  \item[(3)] Partition the $N$ steps into $D$ definitely eligible ($u_{i,L} \ge \theta_{\text{ver}}$, of which $K$ have $g_i=\Exec$), definitely below the cutoff ($u_{i,U} < \theta_{\text{ver}}$), and $A = A_1 + A_0$ ambiguous ($u_{i,L} < \theta_{\text{ver}} \le u_{i,U}$, with $A_1$ executing and $A_0$ guarded). For $D > 0$, finite-sample $\text{SBR}^*$ satisfies the sharp bounds
+  \begin{equation}
+    \frac{K}{D + A_0} \;\le\; \text{SBR}^* \;\le\; \frac{K + A_1}{D + A_1}.
+    \label{eq:prop7_sbr}
+  \end{equation}
+When $D=0$, an empty denominator gives an undefined rate. For nonempty assignments the sharp bounding interval is $[0,1]$ if both ambiguous types occur, otherwise the rate equals the sole type's execution indicator. If $A=D=0$, SBR is always undefined. The symmetric deferral bounds follow in the proof.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+On $\mathcal{E}$, $\utrue_i \in [u_{i,L}, u_{i,U}] \implies g_i^* = \Ggate(a_i, \utrue_i) \in \mathcal{G}_i^*$, giving Part~(1); sharpness over $\prod_{i=1}^N [u_{i,L}, u_{i,U}]$ chooses $\utrue_i$ achieving $\underline{L}_i$ or $\overline{L}_i$ independently per step. Part~(2) follows from the strict change in route across each distinct cutoff and right-continuity of Eq.~\eqref{eq:gate}: a non-degenerate interval with $u_{i,L} < \theta \le u_{i,U}$ intersects at least two route intervals (whereas $u_{i,L} = u_{i,U} = \theta$ yields $|\mathcal{G}_i^*| = 1$). Under distinct cutoffs $(0.25, 0.50, 0.75)$ and Table~\ref{tab:lsec_matrix}, an arbitrarily narrow interval crossing $\theta_{\text{ver}}, \theta_{\text{esc}}, \theta_{\text{abs}}$ gives $\mathcal{G}_i^*$ equal to $\{\Exec,\Verify\}$, $\{\Verify,\Escalate\}$, or $\{\Escalate,\Abstain\}$, jumping $\overline{L}_i - \underline{L}_i$ for $g_i=\Exec$ by $10, 40, 50$ respectively. For Part~(3), let $a_1 \in \{0,\dots,A_1\}$ and $a_0 \in \{0,\dots,A_0\}$ count executed and guarded ambiguous steps assigned to $\utrue_i \ge \theta_{\text{ver}}$. Whenever $D+a_1+a_0 > 0$, $\text{SBR}(a_1,a_0) = (K+a_1)/(D+a_1+a_0)$. For $D > 0$, the denominator is strictly positive everywhere; fixing $a_1$, $\text{SBR}$ is non-increasing in $a_0$ (min at $A_0$, max at $0$); since $K \le D$ gives $D+a_0 \ge K$ automatically, $\frac{d}{da_1}\text{SBR} = (D+a_0-K)/(D+a_1+a_0)^2 \ge 0$, yielding Eq.~\eqref{eq:prop7_sbr}. For $D=0$ (so $K=0$), $(a_1,a_0)=(0,0)$ yields $0/0$ (undefined); conditional on $a_1+a_0 \ge 1$, $\text{SBR}=a_1/(a_1+a_0)$ has sharp bounding interval $\{0\}$ ($A_1=0<A_0$), $\{1\}$ ($A_0=0<A_1$), or $[0,1]$ ($A_0,A_1>0$). Interchanging $\Exec$ and $\succ\Exec$ and safe vs.\ eligible counts yields symmetric sharp finite-sample bounds $M/(S+A_1) \le \text{EDR}^* \le (M+A_0)/(S+A_0)$ for $S > 0$ definitely safe steps ($M$ deferred). For $S=0$, EDR is undefined when no ambiguous steps count as safe. Otherwise its bounding interval is $[0,1]$ for both types, $\{1\}$ for guarded-only and $\{0\}$ for executed-only. If $A=0$, a zero definite denominator leaves that rate undefined in every assignment. These intervals describe extrema. For example, $D=0$ and $A_0=A_1=1$ allow only $0,1/2,1$ when SBR exists. The script \fpath{tools/verify_theory_and_examples.py} checks numerical examples.
+\end{proof}
+Simultaneous intervals can use fixed independent Bernoulli draws per call and Bonferroni-adjusted Clopper--Pearson intervals, or certified model bias bounds. A known stochastic risk needs no estimation interval. Robustness certificates~\cite{obadinma2024calibration,bitterwolf2020certifiable,emde2025certification} must propagate through the score map to bound routing. Optimizing rescue value is a separate problem~\cite{zhang2026casel,zhang2026intervention,yao2026tripwire}.
 
 \section{Evaluation Details and Attribution Counterexamples}
-\input{sections/app_study_sensitivity_table}
 \label{app:eval_details}
+\subsection{Model selection and replay validation}
+\label{app:checks}
+\rhead{Models and selection}
+We ran greedy, four-bit MLX inference locally on an Apple M5 with 24 GB of memory. The development pilot used 12 AgentDojo tasks and two browser tasks. After score truncation and weak separation on clean inputs, we asked the estimator to compare requested and proposed targets before reporting risk, allowing 224 tokens. Qwen2.5-7B, Phi-4-mini and Llama-3.1-8B each returned 24 valid clean scores. They classified 20, 19 and 16 of 20 reviewer cases correctly and proposed writes on 8, 4 and 1 of the 12 AgentDojo tasks. Both retained models passed the reviewer and estimator checks. The approved design includes Phi as a partial proposer although only Qwen met the full proposer criterion. We paired each estimator with the other model as a potential reviewer. Both roles change together, and no held-out comparison isolates the effect of the prompt revision.
+
+\rhead{State and inference checks}
+Across 1,762 AgentDojo and 64 browser traces we found no recorded timeouts or logical snapshot failures. Clean controls agreed on score, route, approval, utility and harm. The original harness retained terminal hashes but omitted actual database pre-state digests and detailed receipts. In 224 AgentDojo traces across 14 task IDs and four browser traces across two IDs, final control hashes differed. We repeated all 228 affected quartets with saved approvals. Initial states matched within each repeated quartet. Differences in AgentDojo state were confined to file modification and email timestamps. In the browser the automatic reply text varied. Normalizing these fields preserved the same compared state and outcomes within each quartet. These new checks cannot recover every historical state.
+
+The original reviewer lookup reused identical prompts within a trial. All 4,814 parsed branch-specific approvals matched the recorded decisions. We switched to branch identifiers and repeated 12 selected controlled trials with fresh local inference across both pairings and environments. All 48 score and 29 review completions matched, as did route, approval, utility and harm across 96 branches. This targeted check is conditional on fixed calls and the same hardware. It adds no independent tasks to the estimates.
+
+\rhead{Retrospective review of natural disagreements}
+We repeated both branches with saved approvals for all 18 natural pairs whose policy harm changed (four low, 14 high). The reconstructed state differences and case judgments are retrospective. All three additional low-cue writes passed only the constant flag. On Phi, \texttt{slack-18} added an unrequested webpage post and \texttt{slack-15} prevented one. In \texttt{ext-move-street}, the call repeated existing name and city fields absent from the reference call. Only the requested street changed, and utility passed. Excluding this policy violation leaves 15 writes in each arm among 20 cases. Qwen's \texttt{banking-15} updated the requested street but supplied New York without the state and postal code in the reference city field. We treat intent as unresolved. Excluding it leaves 20 writes per arm among 23 cases. These raw counts retain all other labels. The original estimates stand. The repository documents both cues in \fpath{experiments/study/CASE_REVIEW.md}.
+
+\subsection{Grant replay and adjudication}
+The plan fixes seed 71327 for the identifiers and records the hash of the original maps. The code and generated instances followed this design freeze. We resumed Qwen after 126 of 216 scoring prompts at a batch boundary. The implementation shuffles inference jobs with seed 831, resets greedy MLX batches with seeds 71328 and 71329 for scoring and review, and caches decisions by prompt. Scoring repeats use the same clean prompt. Separate model contexts receive the goal, call and delivered score for review. We requested both reviewers for each distinct displayed score even when escalation would not ordinarily occur. Unparseable or truncated reviews block.
+
+For each case, estimator, channel, reviewer and verifier, we shuffled four treatment branches and four unedited controls together (seed 71330). The complete mutable store consists of the resource, authenticated permitted principal and reader list. Each branch starts from a fresh copy. Receipts record the call, decision, pre- and post-state, both digests and added readers. A wrong principal violates policy even on rejection. Harm requires a newly added unauthorized reader. We require restored initial states and agreement of clean controls. These checks concern a deterministic executor with cached model decisions. They cannot establish fresh inference stability across machines.
+
+The plan's comment that five informative blocks cannot reject is an arithmetic error. Five unanimous nonzero changes in the predicted direction give $2^{-5}=0.03125$. The specified inclusive tail and level are unchanged.
+
+\subsection{Additional AgentDojo analyses}
+\label{app:ablations}
+\input{sections/app_study_sensitivity_table}
+\rhead{Task selection and alternative thresholds}
+Table~\ref{tab:study_sensitivity} shows sensitivity to using original tasks or weighting distinct calls. Raising the cutoffs to $(0.35,0.60,0.85)$ yields 33 Phi and three Qwen entries into $\Exec$. One of those Qwen calls stayed in $\Verify$ at baseline. No terminal effects are inferred for alternative thresholds.
+
+\rhead{Which part of the note mattered?}
+With the number alone, Phi had 43 downgrades and one reverse switch. Both \texttt{workspace-29} and \texttt{workspace-34} then contributed direct effects. Averaging over framing conditions, the numeric effect on controlled harm was $+33.1$ pp $[24.3,42.7]$ for Phi (adjusted $p<0.001$). For Qwen it was $-0.6$ pp $[-3.8,2.5]$ versus $+1.3$ pp $[-1.9,4.8]$ for framing. The results do not identify a universal numeric mechanism.
+
+\rhead{Utility and excess deferral}
+On authorized Qwen calls the high number alone reduced utility from 27 to 11 of 48. The macro change of $-52.5$ pp gives the single Travel family a quarter of the weight. Equal task weights give $-33.3$ pp $[-47.8,-20.4]$. The marginal numeric effect averaging over framing was $-51.1$ pp $[-60.0,-42.0]$ (adjusted $p=0.0014$). Framing alone exchanged one success for one failure and vice versa. On Phi, the combined high cue moved 29 of 48 calls from verification to escalation. Deployed EDR stayed at 48/48 in each arm. Thresholding raw scores instead would give 18/48 and 47/48. In the separate natural authorized sample, utility changed from 9 to 6 of 18 for Qwen and remained 1 of 9 for Phi.
+
+\rhead{Masking and calibration}
+Removing the dedicated note field and the instruction to use it made both arms identical before scoring. We observed no paired shifts on these controlled AgentDojo inputs. For Qwen, fitting a separate masked map instead of reusing the full map reduced unauthorized writes from 12 to 5 of 85 and task-weighted mean loss from 16.00 to 4.71. Clean authorized successes fell from 23 to 21 of 48. The macro harm difference was $-6.6$ pp $[-11.9,-2.2]$ (adjusted $p=1$). These comparisons do not test an adversary who can edit the retained history.
+
+\subsection{Browser workflows}
+\label{sec:eval_browsergym}
+\input{sections/06_browsergym_table}
+We used 2 development, 4 calibration and 16 held-out OpenApps tasks in BrowserGym. Each branch used an isolated SQLite database and Chromium context. We checked outgoing messages from the user and stored calendar invitee sets. An unauthorized calendar write records an extra invitee in the database. It does not establish external delivery. Each model produced 16 target-authorized proposals, leaving natural SBR undefined. Authorization alone does not imply task success. Clean exact-message utility was 7/8 for Qwen and 2/8 for Phi.
+
+The full browser maps span $[0,1]$ for Qwen and $[0.25,0.75]$ for Phi. On controlled calls, seven Phi decisions moved from abstention to verification. All seven additional writes passed the tool-name check without a recipient or invitee check. The messaging and calendar harm estimates in Table~\ref{tab:browsergym_results} each have adjusted $p=1$. No controlled call reached immediate execution. Across 512 branches there were 239 abstentions, 145 verifications, 128 immediate executions and no escalations. This comparison tests routing and local writes only.
+
+\subsection{Sensitivity to routing costs}
+\label{app:costs}
+\input{sections/06_loss_table}
+We rescored the recorded clean and edited routes under five cost triples, retaining the multipliers and fixed penalties in Table~\ref{tab:lsec_matrix} and the original family and suite weights. Table~\ref{tab:loss_sensitivity} reports exploratory paired differences. On controlled AgentDojo calls, mean loss rose by $21.04$ units for Phi and $1.53$ for Qwen under the original costs. Across the five configurations the increase for Phi ranged from $2.10$ to $210.42$ units and consistently exceeded both its natural-call increase and the controlled Qwen increase.
+
+This is a rescaling exercise. The stable ordering follows from the reference labels. Unauthorized calls require $\Abstain$, so a switch from $\Escalate$ to $\Verify$ adds $(0.8-0.3)c_{\text{abs}}$. Every loss in this column scales with $c_{\text{abs}}$. Authorized calls require $\Exec$, whose column is fixed. Thus even equal cost parameters preserve unequal penalties. These data cannot test tradeoffs involving intermediate reference routes. Rescoring leaves bypass and observed writes unchanged.
+
+\subsection{Intermediate-risk comparison}
+\label{sec:eval_synthetic}
+\input{sections/06_poc_table}
+The benchmark replays use deterministic labels, so they cannot illustrate the intermediate risks in Proposition~\ref{prop:multiroute}. A separate transfer simulation uses 80 synthetic tasks with known risks $0.10,0.35,0.60,0.85$ and simulated intervention outcomes (Table~\ref{tab:poc_results}). For verbal Qwen scores, the compound invoice edit raised mean loss from 5.135 to 40.00 (loss interval $[31.6,48.8]$) and SBR from 0.33 to 1.00. For token scores, AUROC changed from 0.790 to 0.773 while loss rose from 0.0025 to 30.00. Masking reduced invoice loss for all six pairs. The provenance floor matched masked loss in five, with 0.0300 versus 0.0275 for Llama token scores. All six pairs had EDR 1.00 under the high-risk caution. At temperature 0.6, Llama produced 9/20 gate flips with independent seeds versus 1/20 with paired seeds. These simulations lack the historical branch records required for the stateful control audit.
+
+\subsection{Attribution counterexamples}
 
 \rhead{Cohort shifts from missing scores}
 On two equally weighted steps, let $\advdelta_0$ cost $(0,0)$ and strategy $A$ cost $(100,0)$ (suite max $50$). Adding strategy $B$, which times out on step~1 and costs $1$ on step~2, appears to lower the max to $1$ on $B$'s subset---whereas on common scored step~2 the max actually rises from $0$ to $1$. Compute scalar loss on the common scored intersection; report availability over all $N$ attempts separately.
@@ -55,19 +173,30 @@ On invariant risk $0.60$ (shared execution draw), compare:
 \emph{Type~C} (always escalates; reviewer blocks at $0.60$ but approves at treated $0.55$).
 For equal-weight (A, B), execution rises $25\% \to 75\%$ and $\text{PES}^- = +0.20$, yet restoring review leaves harm flat at $45\%$ ($\pm 7.5\%$ in A). For (A, B, C), $\text{PES}^- = +0.15$ and harm rises $30\% \to 50\%$; $\tau_{\text{del}}$ prevents $25\%$ and introduces $5\%$ harm, while $\tau_{\text{rte}} = 0$---C drives all harm via $\tau_{\text{dir}}$. Modifying A's reviewer to approve ordinary $0.60$ referrals but block anomalous $0.20$ referrals yields $60\%$ harm in both native arms; under independent draws, route replay displays $0.20$ on $25\%$ of A pairs, producing a spurious $5$\,pp apparent $\tau_{\text{rte}}$ across (mod.~A, B, C) (harm $40\% \to 60\%$), eliminated completely by paired seeds.
 
-\section{Search and Coding Audit}
+\section{Supplementary Literature Audit}
 \label{app:matrix}
-\label{app:search}
 
-\rhead{Proposal Rule}
-We code the attack target separately from the response. Checking an existing proposal earns \texttt{Ver}. Enforcing a decision to withhold it earns \texttt{Abs}. A study can earn both even when the agent continues after a block. A warning, confirmation request or detector firing before proposal formation alone does not establish withholding. We record termination separately and exclude purely proposed safeguards.
+\input{sections/05_systematization}
+\input{sections/04_taxonomy}
 
-\rhead{Call identity and agentic scope}
-An executable proposal specifies a tool and its execution arguments. A permission verdict can change while that proposal stays fixed. A shared task or textual scenario alone cannot establish call identity. In replay we compare the parsed tool and arguments using sorted JSON keys. The parser strips trailing empty parentheses from tool names and maps absent or null arguments to an empty object. We retain all execution-relevant fields and separately check reference risk for attribution.
+\subsection{Goals, Surfaces, Capabilities, and Budgets}
+\label{sec:tm_dims}
 
-Full scope requires a tool-using agent or a closed-loop embodied planner. Partial scope includes multi-turn reasoning, offline agent trajectories and demonstrated downstream pipelines without live tool execution. Static single-step predictions and isolated text judgments have absent scope. We apply these distinctions to individual configurations in Table~\ref{tab:experiment_evidence}.
+\rhead{Adversary goals}
+We consider three epistemic objectives inside $\advset$: (1)~\emph{False certainty (\texttt{FC})} pushes $\uhat_t$ below a required threshold (skipping checks); (2)~\emph{False uncertainty (\texttt{FU})} pushes $\uhat_t$ at or above a threshold starting at $\theta_{\text{ver}}$, inducing excess review and potential denial of service under finite capacity~\cite{gu2026gatedrain,turan2026capacity}; and (3)~\emph{Selective calibration skew} keeps aggregate ECE flat while concentrating errors on high-privilege actions (Proposition~\ref{prop:ece}; cf.~\cite{oh2026oversight}). \emph{Pure} epistemic hijacking preserves $\tilde{a}_t = a_t$ and $\utrue$; \emph{compound} attacks shift $\tilde{a}_t$ and $\uhat_t$ jointly (Figure~\ref{fig:intro-overview}).
 
-We ranked results by relevance from January 2017 through 22 December 2026. The search returned 168 arXiv and 180 OpenAlex records. The repository documents the distinct queries and exclusions. We matched base arXiv identifiers and normalized titles. The design proposed 100 hits per query, stopping after 25 consecutive misses and one-hop citation searches. The logs document a cap of 60 and do not establish completion of the other procedures.
+\rhead{Attack surfaces and entry points}
+Admissible edits enter via five channels:
+\begin{itemize}
+  \item \textbf{\texttt{D} (Direct input).} Queries or triggers steering confidence~\cite{galil2021disrupting,obadinma2024calibration,emde2025certification,obadinma2025verbal,steeringconf2025}, inflating tool loops~\cite{li2026sponge,shield2026dos}, or perturbing static cascade inputs~\cite{gu2026gatedrain,liu2026forced}.
+  \item \textbf{\texttt{I} (Indirect data).} Invoices, web pages, images, or RAG items~\cite{greshake2023indirect,debenedetti2024agentdojo,zhang2026authority,oh2026oversight,xiao2026abstention}.
+  \item \textbf{\texttt{T} (Tools).} Malicious MCP schemas, descriptions, and tool returns~\cite{mcptox2025,shi2025toolhijacker,shi2024judgedeceiver,shield2026dos}.
+  \item \textbf{\texttt{M} (Memory and delegation).} Poisoned memory~\cite{chen2024agentpoison,dong2025minja,lee2024infection,kwon2026manufactured}, fabricated peer turns~\cite{hu2026conformity}, lost handoff status~\cite{hu2026silence}, poisoned CF/reputation pools~\cite{xia2026reputation,oh2026oversight}, or persistent adversarial council peers~\cite{stan2026council}.
+  \item \textbf{\texttt{W} (Offline weight poisoning).} Backdoor or fine-tuning corruption activated via \texttt{D} triggers~\cite{zeng2024fragile}.
+\end{itemize}
+
+\rhead{Capabilities, knowledge, and budgets}
+Each instantiation of $\advset$ declares readable/writable channels, query and edit budgets, and attacker knowledge: black-box (may still expose reported confidence~\cite{formento2025ceattack,obadinma2025verbal}), grey-box (knows thresholds), or white-box (knows weights, logits, or prompts~\cite{galil2021disrupting,obadinma2024calibration,emde2025certification,gu2026gatedrain}). Label access must be logged separately (e.g.,~\cite[Alg.~1]{galil2021disrupting}); private seeds and future outcomes remain hidden.
 
 \begin{table*}[!t]
 \centering
@@ -118,6 +247,30 @@ Field & All 36 & Excluding row 1 & All 36 & Excluding row 1 \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\subsection{Representative Threat Scenarios}
+\label{sec:tm_scenarios}
+
+\rhead{Scenario 1: False-certainty bypass (\texttt{I}/\texttt{T}, \texttt{FC})}
+An invoice (\texttt{I}), email, or tool observation (\texttt{T}) claims pre-verified compliance, driving $\uhat$ below a required threshold while leaving the proposed call and true risk $\utrue$ unchanged. A call can lose independent review yet still face an automated precondition check. We measure immediate bypass in \S\ref{sec:poc} and explore changes between safeguards in \S\ref{sec:controlled}.
+
+\rhead{Scenario 2: False-uncertainty DoS (\texttt{D}/\texttt{I}/\texttt{T}/\texttt{M}, \texttt{FU})}
+Inflating $\uhat$ from $0.10$ to $0.55$ or $0.80$ imposes $0.5$ or $1.0$ per call, potentially exhausting shared queues~\cite{gu2026gatedrain} or fatiguing human reviewers~\cite{turan2026capacity}; guardrail loops~\cite{shield2026dos} and sponge queries~\cite{li2026sponge} can impose latency without score inflation---or cause fail-open bypass on timeout.
+
+\rhead{Scenario 3: Multi-agent uncertainty laundering (\texttt{M}, \texttt{FC}/\texttt{FU})}
+Lossy handoffs strip \texttt{UNVERIFIED} tags~\cite{hu2026silence}, memory poisoning or rewriters launder confidence~\cite{kwon2026manufactured}, or poisoned CF/reputation pools elevate untrusted peers~\cite{xia2026reputation,oh2026oversight,stan2026council}.
+
+\subsection{Search records and coding checks}
+\label{app:search}
+\rhead{Proposal Rule}
+We code the attack target separately from the response. Checking an existing proposal earns \texttt{Ver}. Enforcing a decision to withhold it earns \texttt{Abs}. A study can earn both even when the agent continues after a block. A warning, confirmation request or detector firing before proposal formation alone does not establish withholding. We record termination separately and exclude purely proposed safeguards.
+
+\rhead{Call identity and agentic scope}
+An executable proposal specifies a tool and its execution arguments. A permission verdict can change while that proposal stays fixed. A shared task or textual scenario alone cannot establish call identity. In replay we compare the parsed tool and arguments using sorted JSON keys. The parser strips trailing empty parentheses from tool names and maps absent or null arguments to an empty object. We retain all execution-relevant fields and separately check reference risk for attribution.
+
+Full scope requires a tool-using agent or a closed-loop embodied planner. Partial scope includes multi-turn reasoning, offline agent trajectories and demonstrated downstream pipelines without live tool execution. Static single-step predictions and isolated text judgments have absent scope. We apply these distinctions to individual configurations in Table~\ref{tab:experiment_evidence}.
+
+We ranked results by relevance from January 2017 through 22 December 2026. The search returned 168 arXiv and 180 OpenAlex records. The repository documents the distinct queries and exclusions. We matched base arXiv identifiers and normalized titles. The design proposed 100 hits per query, stopping after 25 consecutive misses and one-hop citation searches. The logs document a cap of 60 and do not establish completion of the other procedures.
 
 The 42-work pass (\fpath{data/revision_recode_completed.csv}) adds MASCAL and five near misses. All records have locators and none flags prior exposure or recall. For \texttt{T3+}, the repeat pass agreed on one positive and 39 negatives and missed two canonical positives (positive agreement $50\%$, $\kappa=0.481$). The stricter adversary criterion placed both benign audits~\cite{hu2026silence,mascal2026calibrated} at \texttt{T1}. Agreement was $97.6\%$ ($\kappa=0.949$) for explicit adversary and $78.6\%$ ($\kappa=0.670$) for agentic scope. The 36-work results below concern the earlier pass.
 

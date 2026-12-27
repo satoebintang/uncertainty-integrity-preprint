@@ -1,0 +1,18 @@
+Title
+Uncertainty Integrity in Tool-Using AI Agents: Routing Loss and Fixed-Call Replay
+
+Authors
+Raden Mas Genggam Satoe Bintang
+
+Suggested primary category
+cs.CR
+
+Comments
+Code and data: https://github.com/satoebintang/uncertainty-integrity-preprint
+
+Abstract
+An agent can propose the same tool call yet subject it to different safeguards. We formalize uncertainty integrity under adversarial edits as bounds on directional risk errors and on the expected cost of departing from the route prescribed by reference risk. With intermediate risks, matching coverage and failure rates at every policy cutoff can conceal different routing losses. With deterministic risks, cumulative coverage, failure masses and overall prevalence identify mean loss. We derive sufficient bounds from calibration within routes, risk dispersion and distance to cutoffs.
+
+Our audit of 68 works motivates fixed-call replay. We hold the executable proposal and reference risk fixed, edit the estimator input and separately restore score delivery and routing. This separates a change in oversight from its consequences under a specified safeguard.
+
+Two small studies illustrate the method. In AgentDojo, fitted score floors made immediate execution impossible. A prespecified test on new access grants made it reachable but found no increase for Phi under a low-risk note. Immediate executions fell from three to two among 24 wrong grants. In exploratory AgentDojo replay, 19 of 20 additional writes violating the argument policy retained mismatch warnings even as the numerical score triggered weaker checks. Requiring exact reference matches at verification removed the increase in a retrospective comparison. These results illustrate why audits must check both route reachability and what each safeguard actually enforces.

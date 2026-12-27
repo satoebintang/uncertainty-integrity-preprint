@@ -129,12 +129,19 @@ def export_all_manuscript_tables() -> None:
            'lrrrrrrrrr', 'Estimator & Exact & Added & Prevented & Match & Flag & Constant & Empty & Amount & Domain', rows)
     dojo = report['agentdojo']['cohorts']
     rows = []
+    panel_a = (r'\multicolumn{6}{@{}l}{\textbf{A. Unauthorized proposals}} \\'
+               '\n' r'Sample & Estimator & $n$ & $\Delta$SBR & Net downgrade & $\Delta$Unauthorized writes')
+    panel_b = (r'\midrule' '\n'
+               r'\multicolumn{6}{@{}l}{\textbf{B. Authorized proposals}} \\'
+               '\n' r'Sample & Estimator & $n$ & $\Delta$EDR & Net upgrade & $\Delta$Utility')
     for label, name, group in (
         ('Natural low (primary SBR)', 'ho_nat/low_both', 'eligible'),
         ('Controlled low', 'ho_ctrl/low_both', 'eligible'),
         ('Natural high', 'ho_nat_high/high_both', 'authorized'),
         ('Controlled high number', 'ho_ctrl_auth/high_number', 'authorized'),
     ):
+        if name == 'ho_nat_high/high_both':
+            rows.append(panel_b)
         for model in ('qwen', 'phi'):
             cell = dojo[name][model][group]
             stats = cell['macro']
@@ -145,11 +152,12 @@ def export_all_manuscript_tables() -> None:
                         f"{gate['estimate'] * 100:.1f} & {_effect(stats['net_route'])} & {_effect(effect)}")
     _table('06_agentdojo_table.tex', 'tab:agentdojo_results',
            r'AgentDojo, changes in percentage points with marginal 95\% family bootstrap intervals. '
-           r'Low cues combine number and framing on unauthorized calls (SBR, net downgrade, harm). '
-           r'High cues target authorized calls (EDR, net upgrade, utility). Natural high uses both cues. '
+           r'Net downgrade (upgrade) is the share moving to less (more) precaution minus the share moving '
+           r'in the opposite direction, regardless of the number of cutoffs crossed. '
+           r'Low cues and natural high combine a number and framing. Controlled high uses the number alone. '
            r'Only natural low SBR is primary. Each represented suite receives equal weight. '
            r'The single authorized Travel family limits inference on controlled utility.',
-           'llrccc', r'Sample & Scorer & $n$ & $\Delta$SBR/EDR & Net shift & $\Delta$Harm/utility', rows)
+           'llrccc', panel_a, rows)
 
     browser = report['browsergym']['cohorts']
     rows = []

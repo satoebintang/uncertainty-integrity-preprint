@@ -100,3 +100,22 @@ The fresh check fixes the six controlled calls per pairing and calibration input
 ## Which estimates to use
 
 Read `experiments/study/STATISTICS.md` and `docs/07_evaluation_protocol.md` first. The [natural case review](experiments/study/CASE_REVIEW.md) explains the 18 discordant pairs. Run `experiments/.venv/bin/python -m experiments.study.replay_audit --replay` after installing AgentDojo to verify both branches. The corrected tables use `experiments/study/results/statistical_supplement.json`. Older cohort summaries retain task weighting for comparison.
+
+## Held-out grant panel and additional checks
+
+The [public plan](https://github.com/satoebintang/uncertainty-integrity-preprint/blob/43027f8/experiments/study/grants/PLAN.md) predates grant scoring. It fixes the estimand, population, mapping, test and adjudication. The runner and analysis code followed the plan. The plan's sentence about five blocks is incorrect. Five unanimous positive blocks and seven ties yield 1/32 under the specified inclusive one-sided test. No threshold or test changed.
+
+Run these checks from the repository root with Python 3.13.
+
+```sh
+python3 tools/check_stateful_routes.py
+python3 -m experiments.study.grants.run
+python3 -m experiments.study.grants.sensitivity
+python3 -m experiments.study.grants.diagnostics
+python3 -m experiments.study.grants.table
+python3 -m unittest experiments.study.tests.test_grants
+```
+
+The first command enumerates all 32 transactions under the constructed prior and checks boundary cases. The second verifies prompts, model revision labels, calibration file and route support, then reconstructs the archived summary and randomized receipts. Arrays give clean, edited, restored delivery and restored route counts in that order. Each key names reviewer and verifier. Primary block sums follow the resource order in run.py. Each is twice the within-block change. Only Phi with the explicit note has a test. Receipts for different configurations reuse model decisions and must never be counted as independent trials. The third command performs retrospective veto calculations on AgentDojo. The fourth command checks warning flags and forced decisions. The fifth regenerates the grant table. Regenerate the privileged comparison list with `experiments/.venv/bin/python -m experiments.study.grants.sensitivity --extract` in the benchmark environment.
+
+For fresh model inference use the existing MLX environment and pinned snapshots specified in experiments/study/models.py. Set PHI_DIR if using a local copy outside the Hugging Face cache. Use a new output folder with `experiments/.venv/bin/python -m experiments.study.grants.run --live /tmp/fresh-grants`. The [runtime manifest](experiments/study/grants/runtime.json) records the local library versions and SHA-256 digests of model and tokenizer files at audit time. The original Qwen checkpoint resumed after 126 of 216 jobs at a six-item batch boundary. Wall times and memory fields vary by run. Greedy decoding does not guarantee numerical reproducibility across devices.

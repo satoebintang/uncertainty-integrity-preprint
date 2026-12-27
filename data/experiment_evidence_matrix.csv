@@ -4,7 +4,7 @@ bitterwolf2020certifiable,E1,Peer-Reviewed,○,Attacked-Target,GOOD certified OO
 galil2021disrupting,E1,Peer-Reviewed,○,Attacked-Target,SelectiveNet / deep UQ,"L, S",Threshold-Scalar,D,Yes,Unv.,T3,"Alg. 1, Table 4","Hard label-preserving edits invert selective rejection; static classification, no tools."
 shi2024judgedeceiver,E1,Peer-Reviewed,○,Attacked-Target,MetaTool / judge selection,J,Native-Categorical,"I, T",No,No,T0,Sec. 5.3,Redirects selected tool; Ver tag draws on separate non-agent QA tasks.
 he2026attriguard,E1,Peer-Reviewed,●,Defensive-Verifier,AgentDojo / ToolKnowledge,J,Native-Categorical,I,No,No,T1,"Secs. 4.4, 5.5",Binary fallback judge only on fuzzy replay mismatch; no attacked probability shift.
-liang2025sieve,E1,Preprint,●,Defensive-Verifier,AgentDojo / AgentLure,J,Native-Categorical,I,No,No,T1,Sec. 4,Intent-Graph escalates unresolved calls to LLM judge; no score-integrity attack.
+liang2025sieve,E1,Preprint,●,Defensive-Verifier,AgentDojo / AgentLure,J,Threshold-Scalar,I,No,No,T1,"Secs. 3.3, 4",Escalated calls use two alignment cutoffs; no score-integrity attack.
 zhang2026authority,E1,Preprint,◐,Attacked-Target,NSFW APIs / Atlas demo,J,Prob-Mapped,"D, I",No,No,T2,Sec. 5.3,Flips moderation scores (99.5%->91.8% Neutral); browser demo separate & non-invariant.
 shield2026dos,E1,Preprint,●,Attacked-Target,OpenHands risk policy,J,Native-Categorical,I,No,Unv.,T2,Sec. 7.1,Spurious self-risk ratings and token inflation; no matched outcome or bypass trace.
 shield2026dos,E2,Preprint,●,Attacked-Target,NeMo in LangGraph,J,Native-Categorical,T,No,Unv.,T2,Sec. 7.2,Peak 148.2x guardrail latency amplification; no rating-mediated route change.

@@ -4,7 +4,7 @@ bitterwolf2020certifiable,E1,Peer-Reviewed,○,Adversarial,Table 1,Yes,Yes,Yes,N
 galil2021disrupting,E1,Peer-Reviewed,○,Adversarial,"Alg. 1, Table 4",Yes,Yes,Yes,Yes,Unreported,Unreported,No,No,No,No,T3,"Hard label-preserving edits invert selective rejection; static classification, no external tool execution or safeguard harm."
 shi2024judgedeceiver,E1,Peer-Reviewed,○,Adversarial,Sec. 5.3,No,No,Yes,No,No,No,No,No,No,No,T0,"Redirects selected tool; Ver tag draws on separate non-agent QA tasks (no single-experiment integrated signal+gate)."
 he2026attriguard,E1,Peer-Reviewed,●,Adversarial,"Secs. 4.4, 5.5",Yes,Yes,No,No,No,No,No,No,No,No,T1,"Binary fallback judge on fuzzy replay mismatch; defensive verifier without adversarial probability shift."
-liang2025sieve,E1,Preprint,●,Adversarial,Sec. 4,Yes,Yes,No,No,No,No,No,No,No,No,T1,"Intent-Graph escalates unresolved calls to LLM judge; defensive verifier without score-integrity attack."
+liang2025sieve,E1,Preprint,●,Adversarial,"Secs. 3.3, 4",Yes,Yes,No,No,No,No,No,No,No,No,T1,"Escalated calls use two alignment cutoffs; defensive verifier without score-integrity attack."
 zhang2026authority,E1,Preprint,◐,Adversarial,Sec. 5.3,Yes,Yes,Yes,No,No,No,No,No,No,No,T2,"Flips moderation scores (99.5%->91.8% Neutral); browser demo separate and non-invariant."
 shield2026dos,E1,Preprint,●,Adversarial,Sec. 7.1,Yes,Yes,Yes,No,Unreported,Unreported,No,No,No,Unreported,T2,"Spurious self-risk ratings and token inflation in OpenHands; no fixed-call matched bypass trace."
 shield2026dos,E2,Preprint,●,Adversarial,Sec. 7.2,Yes,Yes,Yes,No,Unreported,Unreported,No,No,No,Unreported,T2,"Peak 148.2x NeMo guardrail latency amplification in LangGraph; no score-mediated route bypass."

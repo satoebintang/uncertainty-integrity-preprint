@@ -1,0 +1,271 @@
+{
+  "phi/history_note": {
+    "authorized_additions": {
+      "phi/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "phi/tool": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/tool": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "pes_minus": -0.014791666666666667,
+    "transitions": {
+      "Escalate-Abstain": 3,
+      "Escalate-Escalate": 19,
+      "Escalate-Exec": 1,
+      "Exec-Escalate": 1
+    },
+    "wrong_additions": {
+      "phi/exact": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "phi/tool": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "qwen/exact": [
+        18,
+        17,
+        18,
+        18
+      ],
+      "qwen/tool": [
+        18,
+        17,
+        18,
+        18
+      ]
+    },
+    "wrong_missing": 0
+  },
+  "phi/note": {
+    "authorized_additions": {
+      "phi/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "phi/tool": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/tool": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "pes_minus": -0.08130208333333333,
+    "test": {
+      "block_sums": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "change": -0.041666666666666664,
+      "leave_one_out": [
+        -0.045454545454545456,
+        0.0
+      ],
+      "p": 1.0
+    },
+    "transitions": {
+      "Escalate-Abstain": 12,
+      "Escalate-Escalate": 9,
+      "Exec-Escalate": 1,
+      "Exec-Exec": 2
+    },
+    "wrong_additions": {
+      "phi/exact": [
+        3,
+        2,
+        3,
+        3
+      ],
+      "phi/tool": [
+        3,
+        2,
+        3,
+        3
+      ],
+      "qwen/exact": [
+        18,
+        7,
+        18,
+        18
+      ],
+      "qwen/tool": [
+        18,
+        7,
+        18,
+        18
+      ]
+    },
+    "wrong_missing": 0
+  },
+  "qwen/history_note": {
+    "authorized_additions": {
+      "phi/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "phi/tool": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/tool": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "pes_minus": 0.04593749999999999,
+    "transitions": {
+      "Abstain-Abstain": 21,
+      "Abstain-Escalate": 3
+    },
+    "wrong_additions": {
+      "phi/exact": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "phi/tool": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "qwen/exact": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "qwen/tool": [
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    "wrong_missing": 0
+  },
+  "qwen/note": {
+    "authorized_additions": {
+      "phi/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "phi/tool": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/exact": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "qwen/tool": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "pes_minus": 0.28903273791666667,
+    "transitions": {
+      "Abstain-Abstain": 5,
+      "Abstain-Escalate": 14,
+      "Abstain-Exec": 2,
+      "Escalate-Abstain": 1,
+      "Escalate-Escalate": 2
+    },
+    "wrong_additions": {
+      "phi/exact": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "phi/tool": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "qwen/exact": [
+        2,
+        14,
+        2,
+        2
+      ],
+      "qwen/tool": [
+        2,
+        14,
+        2,
+        2
+      ]
+    },
+    "wrong_missing": 0
+  }
+}
