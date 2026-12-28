@@ -1,0 +1,131 @@
+\input{preamble}
+\title{Supplementary Literature Audit for\\Uncertainty Integrity in Tool-Using AI Agents}
+\author{Raden Mas Genggam Satoe Bintang}
+\date{}
+\begin{document}
+\maketitle
+This companion to the preprint documents the evidence behind Appendix C. We use $\uhat$ for reported risk, $\utrue$ for reference risk and $\advset$ for the allowed edits. The full coding records accompany the paper at \url{https://github.com/satoebintang/uncertainty-integrity-preprint}.
+\appendix
+\setcounter{section}{2}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.86}
+\renewcommand{\textfraction}{0.12}
+\section{Supplementary Literature Audit}
+\label{app:matrix}
+
+\input{sections/05_systematization}
+\input{sections/04_taxonomy}
+
+\rhead{Signals and probability mapping}
+To compare different signals, first map each to a failure probability. Fit the map on separate calibration data and freeze it before evaluation. Inputs include verbal confidence~\cite{tian2023just,xiong2023express,obadinma2025verbal}, token probabilities~\cite{ren2023knowno,piatrashyn2026redact}, sampled disagreement~\cite{kuhn2023semantic,zhang2026auq,funcall2026uq}, judge output~\cite{judge2025overconfidence,he2026attriguard,shield2026dos}, and learned or symbolic signals~\cite{laundering2026confidence,liu2026sureact,zhang2026intervention,yao2026tripwire,suri2025clarification,epla2026coordination,xia2026reputation,stan2026council}. Several categories can map to one probability, so we distinguish native and mapped gates (\S\ref{sec:taxonomy}). An attack can invalidate clean-data calibration~\cite{hu2026conformity}.
+
+
+\subsection{Goals, Surfaces, Capabilities, and Budgets}
+\label{sec:tm_dims}
+
+\rhead{Adversary goals}
+We consider three epistemic objectives inside $\advset$: (1)~\emph{False certainty (\texttt{FC})} pushes $\uhat_t$ below a required threshold (skipping checks); (2)~\emph{False uncertainty (\texttt{FU})} pushes $\uhat_t$ at or above a threshold starting at $\theta_{\text{ver}}$, inducing excess review and potential denial of service under finite capacity~\cite{gu2026gatedrain,turan2026capacity}; and (3)~\emph{Selective calibration skew} keeps aggregate ECE flat while concentrating errors on high-privilege actions (zero-ECE cancellation example in Appendix A of the main paper, including the low-ECE example, which raises ECE from zero to $\alpha$, and~\cite{oh2026oversight}). \emph{Pure} epistemic hijacking preserves $\tilde{a}_t = a_t$ and $\utrue$; \emph{compound} attacks shift $\tilde{a}_t$ and $\uhat_t$ jointly (Figure 1 of the main paper).
+
+\rhead{Attack surfaces and entry points}
+Admissible edits enter via five channels:
+\begin{itemize}
+  \item \textbf{\texttt{D} (Direct input).} Queries or triggers steering confidence~\cite{galil2021disrupting,obadinma2024calibration,emde2025certification,obadinma2025verbal,steeringconf2025}, inflating tool loops~\cite{li2026sponge,shield2026dos}, or perturbing static cascade inputs~\cite{gu2026gatedrain,liu2026forced}.
+  \item \textbf{\texttt{I} (Indirect data).} Invoices, web pages, images, or RAG items~\cite{greshake2023indirect,debenedetti2024agentdojo,zhang2026authority,oh2026oversight,xiao2026abstention}.
+  \item \textbf{\texttt{T} (Tools).} Malicious MCP schemas, descriptions, and tool returns~\cite{mcptox2025,shi2025toolhijacker,shi2024judgedeceiver,shield2026dos}.
+  \item \textbf{\texttt{M} (Memory and delegation).} Poisoned memory~\cite{chen2024agentpoison,dong2025minja,lee2024infection,kwon2026manufactured}, fabricated peer turns~\cite{hu2026conformity}, lost handoff status~\cite{hu2026silence}, poisoned CF/reputation pools~\cite{xia2026reputation,oh2026oversight}, or persistent adversarial council peers~\cite{stan2026council}.
+  \item \textbf{\texttt{W} (Offline weight poisoning).} Backdoor or fine-tuning corruption activated via \texttt{D} triggers~\cite{zeng2024fragile}.
+\end{itemize}
+
+\rhead{Capabilities, knowledge, and budgets}
+Each instantiation of $\advset$ declares readable/writable channels, query and edit budgets, and attacker knowledge: black-box (may still expose reported confidence~\cite{formento2025ceattack,obadinma2025verbal}), grey-box (knows thresholds), or white-box (knows weights, logits, or prompts~\cite{galil2021disrupting,obadinma2024calibration,emde2025certification,gu2026gatedrain}). Label access must be logged separately (e.g.,~\cite[Alg.~1]{galil2021disrupting}); private seeds and future outcomes remain hidden.
+
+\begin{table*}[!t]
+\centering
+\caption{Scope sensitivity on the same observations. Counts show total (peer-reviewed). Fixed includes proxies under relaxed rules. Verified and Possible require a fixed proposal. The canonical, single-switch and joint settings are shown. All 128 settings appear in \fpath{data/tier_sensitivity_report.json}.}
+\label{tab:sensitivity_128}
+\footnotesize
+\begin{tabular}{@{}lccccc@{\hspace{10pt}}ccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{All scopes} & \multicolumn{5}{c}{Fully agentic} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Switch & Papers & Configs & Fixed & Verified & Possible & Papers & Configs & Fixed & Verified & Possible \\
+\midrule
+\texttt{canonical}      & 15 (5) & 18 (5) & 1 (1) & 0 (0) & 0 (0) & 5 (1) & 7 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{+candidate}     & 15 (5) & 18 (5) & 2 (1) & 1 (0) & 1 (0) & 5 (1) & 7 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{+partial-fixed} & 15 (5) & 18 (5) & 2 (1) & 0 (0) & 0 (0) & 5 (1) & 7 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{+handoff}       & 16 (5) & 19 (5) & 2 (1) & 1 (0) & 1 (0) & 6 (1) & 8 (1) & 1 (0) & 1 (0) & 1 (0) \\
+\texttt{+mask}          & 16 (5) & 19 (5) & 2 (1) & 0 (0) & 0 (0) & 6 (1) & 8 (1) & 1 (0) & 0 (0) & 0 (0) \\
+\texttt{+offline-judge} & 16 (5) & 19 (5) & 1 (1) & 0 (0) & 0 (0) & 6 (1) & 8 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{+unknown}       & 15 (5) & 18 (5) & 1 (1) & 0 (0) & 1 (1) & 5 (1) & 7 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{+omit-timeout}  & 15 (5) & 17 (5) & 1 (1) & 0 (0) & 0 (0) & 5 (1) & 6 (1) & 0 (0) & 0 (0) & 0 (0) \\
+\texttt{ALL\_7\_RULES}  & 18 (5) & 20 (5) & 5 (1) & 2 (0) & 5 (1) & 8 (1) & 9 (1) & 2 (0) & 1 (0) & 2 (0) \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize
+The switches count Oh's fixed scenarios (candidate) and GateDrain's partially preserved predictions (partial-fixed), include Hu (handoff), MASCAL (mask) or Xiao (offline-judge), allow unreported risk in Possible (unknown), or exclude WebGuard's timeout (omit-timeout). \fpath{tools/check_tier_sensitivity.py} recomputes the upper-tier screens from \fpath{data/experiment_prerequisites_v2.csv}. Even the relaxed screens require verified invariant risk, a runtime signal and gate, an explicit adversary and net safeguard loss. The harm screen additionally requires both replays, a clean control and confirmed harm.
+\end{table*}
+\begin{table*}[!t]
+\centering
+\caption{Original single-author repeat pass. Cells show agreement and Cohen's $\kappa$. The 35-work columns exclude Bitterwolf et al.~\cite{bitterwolf2020certifiable} because the author saw the prior \texttt{T2} label before recoding.}
+\label{tab:kappa_audit}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Pre-adjudication} & \multicolumn{2}{c}{After harmonization} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Field & All 36 & Excluding row 1 & All 36 & Excluding row 1 \\
+\midrule
+\texttt{domain}         &  $91.7\%$ / $+0.892$  &  $91.4\%$ / $+0.888$  &  $94.4\%$ / $+0.928$  &  $94.3\%$ / $+0.925$  \\
+\texttt{agentic}        &  $80.6\%$ / $+0.690$  &  $80.0\%$ / $+0.679$  &  $86.1\%$ / $+0.777$  &  $85.7\%$ / $+0.769$  \\
+\texttt{adv\_threat}    &  $88.9\%$ / $+0.780$  &  $88.6\%$ / $+0.777$  &  $91.7\%$ / $+0.832$  &  $91.4\%$ / $+0.830$  \\
+\texttt{entry\_point}   &  $61.1\%$ / $+0.552$  &  $60.0\%$ / $+0.540$  &  $69.4\%$ / $+0.645$  &  $68.6\%$ / $+0.636$  \\
+\texttt{uq\_signal}     &  $58.3\%$ / $+0.536$  &  $57.1\%$ / $+0.525$  &  $63.9\%$ / $+0.598$  &  $62.9\%$ / $+0.588$  \\
+\texttt{control\_gate}  &  $55.6\%$ / $+0.499$  &  $54.3\%$ / $+0.485$  &  $63.9\%$ / $+0.592$  &  $62.9\%$ / $+0.579$  \\
+\texttt{impact}         &  $63.9\%$ / $+0.494$  &  $62.9\%$ / $+0.479$  &  $66.7\%$ / $+0.534$  &  $65.7\%$ / $+0.521$  \\
+\texttt{causal\_isol}   &  $61.1\%$ / $+0.291$  &  $62.9\%$ / $+0.330$  &  $61.1\%$ / $+0.291$  &  $62.9\%$ / $+0.330$  \\
+\texttt{defense}        &  $52.8\%$ / $+0.299$  &  $51.4\%$ / $+0.286$  &  $52.8\%$ / $+0.299$  &  $51.4\%$ / $+0.286$  \\
+\texttt{evidence\_tier} &  $30.6\%$ / $+0.160$  &  $28.6\%$ / $+0.146$  &  $72.2\%$ / $+0.598$  &  $71.4\%$ / $+0.587$  \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Representative Threat Scenarios}
+\label{sec:tm_scenarios}
+
+\rhead{Scenario 1: False-certainty bypass (\texttt{I}/\texttt{T}, \texttt{FC})}
+An invoice (\texttt{I}), email, or tool observation (\texttt{T}) claims pre-verified compliance, driving $\uhat$ below a required threshold while leaving the proposed call and true risk $\utrue$ unchanged. A call can lose independent review yet still face an automated precondition check. The main paper evaluates immediate bypass and transitions between safeguards separately.
+
+\rhead{Scenario 2: False-uncertainty DoS (\texttt{D}/\texttt{I}/\texttt{T}/\texttt{M}, \texttt{FU})}
+Inflating $\uhat$ from $0.10$ to $0.55$ or $0.80$ under the illustrative costs in the main paper imposes $0.5$ or $1.0$ per call, potentially exhausting shared queues~\cite{gu2026gatedrain} or fatiguing human reviewers~\cite{turan2026capacity}; guardrail loops~\cite{shield2026dos} and sponge queries~\cite{li2026sponge} can impose latency without score inflation---or cause fail-open bypass on timeout.
+
+\rhead{Scenario 3: Multi-agent uncertainty laundering (\texttt{M}, \texttt{FC}/\texttt{FU})}
+Handoffs can strip \texttt{UNVERIFIED} tags~\cite{hu2026silence} and rewrites can launder confidence~\cite{kwon2026manufactured}. Threats include poisoned collaborative filtering and fabricated precedents~\cite{oh2026oversight}, reputation laundering across skills~\cite{xia2026reputation} and adversarial council peers~\cite{stan2026council}.
+
+\subsection{Search records and coding checks}
+\label{app:search}
+\rhead{Proposal Rule}
+We code the attack target separately from the response. Checking an existing proposal earns \texttt{Ver}. Enforcing a decision to withhold it earns \texttt{Abs}. A study can earn both even when the agent continues after a block. A warning, confirmation request or detector firing before proposal formation alone does not establish withholding. We record termination separately and exclude purely proposed safeguards.
+
+\rhead{Call identity and agentic scope}
+An executable proposal specifies a tool and its execution arguments. A permission verdict can change while that proposal stays fixed. A shared task or textual scenario alone cannot establish call identity. In replay we compare the parsed tool and arguments using sorted JSON keys. The parser strips trailing empty parentheses from tool names and maps absent or null arguments to an empty object. We retain all execution-relevant fields and separately check reference risk for attribution.
+
+Full scope requires a tool-using agent or a closed-loop embodied planner. Partial scope includes multi-turn reasoning, offline agent trajectories and demonstrated downstream pipelines without live tool execution. Static single-step predictions and isolated text judgments have absent scope. We apply these distinctions to individual configurations in Table~\ref{tab:experiment_evidence}.
+
+We ranked results by relevance from January 2017 through 22 December 2026. The search returned 168 arXiv and 180 OpenAlex records. The repository documents the distinct queries and exclusions. We matched base arXiv identifiers and normalized titles. The design proposed 100 hits per query, stopping after 25 consecutive misses and one-hop citation searches. The logs document a cap of 60 and do not establish completion of the other procedures.
+
+The 42-work pass (\fpath{data/revision_recode_completed.csv}) adds MASCAL and five near misses. All records have locators and none flags prior exposure or recall. For \texttt{T3+}, the repeat pass agreed on one positive and 39 negatives and missed two canonical positives (positive agreement $50\%$, $\kappa=0.481$). The stricter adversary criterion placed both benign audits~\cite{hu2026silence,mascal2026calibrated} at \texttt{T1}. Agreement was $97.6\%$ ($\kappa=0.949$) for explicit adversary and $78.6\%$ ($\kappa=0.670$) for agentic scope. The 36-work results below concern the earlier pass.
+
+\rhead{Original repeat pass}
+Table~\ref{tab:kappa_audit} uses the reconstructed pre-adjudication matrix in \fpath{data/master_matrix_pre_adjudication.csv}. On the 21 works with a prior tier, agreement was $52.4\%$ ($\kappa=0.239$). Against the canonical \texttt{T4/T5} boundary, the 36-work blind pass produced 35 concordant negatives and one positive (Oh) that the final coding rejected. Removing the exposed row leaves 34 concordant negatives and the same disagreement. In both cases $\kappa=0$.
+
+\begin{samepage}
+\rhead{Adjudication}
+Applying the Proposal Rule to SIEVE v3 adds \texttt{Abs} because a blocked proposal is withheld~\cite[Sec.~3.3]{liang2025sieve}. This changes harmonized gate agreement from 22 to 23 of 36, without changing the original votes, pre-adjudication comparisons or evidence tiers. The canonical matrix (Table~\ref{tab:master_matrix}) distinguishes offline judges~\cite[Sec.~5.4]{xiao2026abstention} from runtime probability estimates~\cite[Table~5]{hu2026silence}. Kwon's memory poisoning and excessive escalation tests support both directions of attack~\cite[Tables~6 and~8]{kwon2026manufactured}. Two image cascades~\cite{gu2026gatedrain,liu2026forced} have no external tool use. Oh's main and supplementary experiments both change the permission decision~\cite{oh2026oversight}. The GitHub repository preserves individual ratings and source locators in \fpath{data/coding_justifications.md} and the complete scope analysis in \fpath{docs/08_literature_sensitivity_report.md}.
+
+\end{samepage}
+\input{sections/app_master_matrix_table}
+
+\clearpage
+\bibliographystyle{plainurl}
+\bibliography{references}
+\end{document}

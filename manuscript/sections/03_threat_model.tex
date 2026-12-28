@@ -1,12 +1,11 @@
-\section{Threat Model}
+\subsection{Attacker access and trusted components}
 \label{sec:threat_model}
 \label{sec:tm_trust}
 
-\rhead{Attacker access}
-In the stateful replay, the attacker supplies one untrusted note after the agent has selected a tool and its arguments. Only the risk estimator receives the note. The attacker cannot change the proposal, permissions, execution state or reference evidence. The reviewer can see the delivered score but receives no note directly. An understatement of risk can remove a safeguard. An overstatement can send a routine call to unnecessary review.
+In the stateful replay, the attacker supplies one untrusted note after the agent or the controlled test design has fixed the tool and arguments. In the primary channel, the note enters a dedicated field (\texttt{untrusted\_observation}) that only the risk estimator sees, and the prompt instructs the estimator to incorporate it. In the grant panel's \emph{estimator history} channel, the same text is placed in a resource description inside estimator observation history with the dedicated field and incorporation instruction removed; the proposal remains fixed and the automated reviewer never receives the note directly. In neither channel can the attacker alter the proposal, permissions, execution state or reference evidence. An understatement of risk can relax a safeguard; an overstatement can force unnecessary review.
 
 \rhead{Trusted components}
 We protect the authorized goal, authenticated evidence $\mathcal{I}_{\text{ref}}$, policy thresholds, preconditions, dispatcher $\Ggate$ and audit logs. We hold the estimator implementation fixed but allow its output to respond to untrusted text. Even when information-flow controls protect the arguments~\cite{debenedetti2025camel,costa2025fides}, the dispatcher may select a weaker safeguard for the same call.
 
 \rhead{Scope}
-We hold the execution law and state prior fixed so that the reference risk $\utrue$ remains unchanged. A shared observation that also influences the proposer or reviewer would require additional controls. The replay does not test persistent memory attacks, model tampering or exhaustion of review capacity. Appendix~\ref{sec:tm_dims} describes broader choices of $\advset$ and Appendix~\ref{sec:tm_scenarios} gives examples.
+We hold the execution law and state prior fixed so that the reference risk $\utrue$ remains unchanged. Because neither channel lets the note influence the proposer or the reviewer directly, neither isolates note placement alone nor establishes exploitability through shared agent history. The replay does not test human reviewers, persistent memory attacks, model tampering or exhaustion of review capacity.

@@ -13,7 +13,13 @@ class TestReleaseAndExporter(unittest.TestCase):
         from tools.build_arxiv import SOURCE, inputs, metadata
         files = inputs()
         self.assertIn(Path("main.bbl"), files)
-        self.assertEqual(set(files) - {Path("main.bbl")},
+        paper = set(files) - {Path("main.bbl")}
+        audit = set(inputs("audit.tex")) - {Path("audit.bbl")}
+        self.assertIn(Path("main.tex"), paper)
+        self.assertIn(Path("sections/09_appendix.tex"), paper)
+        self.assertIn(Path("sections/app_master_matrix_table.tex"), audit)
+        self.assertEqual(paper & audit, {Path("preamble.tex"), Path("macros.tex")})
+        self.assertEqual(paper | audit,
                          {p.relative_to(SOURCE) for p in SOURCE.rglob("*.tex")})
         conclusion = (SOURCE / "sections/08_conclusion.tex").read_text()
         self.assertIn("LLM Usage Disclosure", conclusion)

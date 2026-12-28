@@ -1,0 +1,35 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage[letterpaper,hmargin=0.75in,vmargin=1in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{microtype,cite}
+\usepackage{xurl}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\captionsetup[table]{position=top}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[pdfusetitle]{hyperref}
+\input{macros}
+
+% Breakable, case-preserving upright monospace path formatting (works cleanly inside captions too)
+\urlstyle{tt}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\.\do\/}
+\newcommand{\fpath}[1]{\textnormal{\ttfamily\nolinkurl{#1}}}
+
+% Visually distinct run-in heading (plain \paragraph blends into body text)
+\newcommand{\rhead}[1]{\par\addvspace{2.5pt plus 0.5pt minus 0.5pt}\noindent\textbf{#1.}\hspace{0.45em}}
+\newcommand{\rheadq}[1]{\par\addvspace{2.5pt plus 0.5pt minus 0.5pt}\noindent\textbf{#1}\hspace{0.45em}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}

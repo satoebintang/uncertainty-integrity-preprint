@@ -39,6 +39,10 @@ ROLE_SHORT = {
     "Cascade-Router": "Cas",
 }
 
+FIXED_PROPOSAL_MAP = {
+    "Unv.": "Unrep.",
+}
+
 
 import re
 
@@ -130,9 +134,14 @@ def build_master_table():
             r"\caption{Canonical master systematization matrix across ML/LLM calibration, "
             rf"agentic UQ, and agentic security ($n={n_tot}$: {n_pr} peer-reviewed [\textbf{{PR}}], "
             rf"{n_pre} preprints [\textbf{{Pre}}]; cutoff 22 December 2026). "
-            r"F = full, P = partial, --- = absent or N/A; \textbf{Tier} gives the harmonized experiment-level tier "
-            r"(\texttt{T0}--\texttt{T5}, \textnormal{\S}\ref{sec:systematization}; no \texttt{---} placeholders); \texttt{R} = representation/non-standard signal; "
-            r"\texttt{W} = offline weight poisoning.}"
+            r"F = full, P = partial, --- = absent or N/A. "
+            r"\textbf{Ctrl} (causal isolation of signal shift): F = hard per-sample action/label invariance, "
+            r"P = partial, counterfactual, or benign isolation, --- = unisolated. "
+            r"\textbf{Def.} (mitigation): F = new defense with substantive empirical gain, "
+            r"P = conceptual, benign, or partial mitigation, --- = none. "
+            r"\textbf{Tier} reports each work's highest achieved harmonized experiment-level tier "
+            r"(\texttt{T0}--\texttt{T5}, \textnormal{\S}\ref{sec:systematization}); "
+            r"\texttt{R} = representation/non-standard signal; \texttt{W} = offline weight poisoning.}"
         ),
         r"\label{tab:master_matrix}",
         r"\fontsize{7.4}{7.8}\selectfont",
@@ -191,12 +200,14 @@ def build_experiment_table():
             r"\caption{Experiment-level 6-tier evidence hierarchy (\texttt{T0}--\texttt{T5}) across all "
             r"15 explicit-adversary works combining any runtime signal (\texttt{V/L/S/J/R}) and gate "
             r"(18 adversarial configurations, splitting multi-experiment papers including Oh's App.~A safety-review gate), "
-            r"plus 2 benign comparisons. Unv. means unverified call identity. \textbf{Pub.}: PR = peer-reviewed, Pre = preprint. "
+            r"plus 2 benign comparisons. \textbf{Fix $\tilde{a}$?}: Yes = fixed executable proposal or prediction, "
+            r"Part. = partially preserved, No = proposal changes or is unfixed, Unrep. = call identity unreported in source, "
+            r"N/A = static non-action task. \textbf{Pub.}: PR = peer-reviewed, Pre = preprint. "
             r"\textbf{Role}: Atk = attacked signal, Def = defensive verifier, Cas = cascade router, Aud = benign audit. "
             r"\textbf{Gate}: Cat. = native categorical, Prob. = probability-mapped, Scal. = scalar threshold, "
-            r"Sim. = simulated, Post. = posterior. No audited adversarial configuration establishes \texttt{T4} or \texttt{T5} "
-            r"on an unchanged tool call ($\tilde{a}_t = a_t$, invariant $\utrue$), reflecting a benchmark-specification gap "
-            r"in existing harnesses (\textnormal{\S}\ref{sec:systematization}).}"
+            r"Sim. = simulated, Post. = posterior. Among the seven fully agentic adversarial configurations in the audited set, "
+            r"none documents both an unchanged tool call ($\tilde{a}_t = a_t$) and invariant $\utrue$; "
+            r"\texttt{T5} records whether a study implements our replay checklist (\textnormal{\S}\ref{sec:systematization}).}"
         ),
         r"\label{tab:experiment_evidence}",
         r"\fontsize{7.6}{8.6}\selectfont",
@@ -215,6 +226,10 @@ def build_experiment_table():
         prev_section = sec
         study = f"{esc(labels[row['bib_key']])}~\\cite[{esc(row['locator'])}]{{{row['bib_key']}}}"
         sig_gate = f"{esc(row['signal_type'])} / {GATE_TYPE_SHORT[row['gate_type']]}"
+        fixed_val = FIXED_PROPOSAL_MAP.get(row["fixed_proposal"], row["fixed_proposal"])
+        finding_text = row["key_finding_and_gap"].replace(
+            "Call invariance unverified.", "Call identity unreported."
+        )
         cells = [
             study,
             PUB_MAP[row["pub_status"]],
@@ -222,9 +237,9 @@ def build_experiment_table():
             ROLE_SHORT[row["signal_role"]],
             sig_gate,
             esc(row["system_or_benchmark"]),
-            esc(row["fixed_proposal"]),
+            esc(fixed_val),
             f"\\textbf{{{esc(row['evidence_tier'])}}}",
-            esc(row["key_finding_and_gap"]),
+            esc(finding_text),
         ]
         lines.append(" & ".join(cells) + r" \\")
     lines += [

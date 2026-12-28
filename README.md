@@ -1,6 +1,6 @@
 # Uncertainty Integrity in Tool-Using AI Agents: Routing Loss and Fixed-Call Replay
 
-[Read the preprint](release/uncertainty-integrity.pdf) · [arXiv source ZIP](release/arxiv-source.zip) · [Reproduce the results](ARTIFACT_README.md)
+[Read the preprint](release/uncertainty-integrity.pdf) · [Full literature audit](release/literature-audit.pdf) · [arXiv source ZIP](release/arxiv-source.zip) · [Reproduce the results](ARTIFACT_README.md)
 
 Can a risk score change which safeguard runs on the same tool call? We derive bounds on routing loss and replay fixed calls in AgentDojo and BrowserGym/OpenApps. The literature audit compares the evidence available in 68 works.
 
@@ -10,11 +10,11 @@ The original primary natural bypass endpoint was unreachable because both calibr
 
 All 20 additional writes had a raw score of 1%, matching the note. Nineteen retained a mismatch warning in both arms. Twelve had no applicable argument check. An exploratory exact benchmark match at verification left 14 clean and 7 edited policy writes. This privileged check cannot establish deployment performance. See the [score and verification audit](experiments/study/results/replay_audit.json), [natural case review](experiments/study/CASE_REVIEW.md) and [statistical analysis](experiments/study/STATISTICS.md).
 
-The [revision archive](https://github.com/satoebintang/uncertainty-integrity-preprint/tree/preprint-revision-3) pins the paper, code and evidence. The original grant plan and archived model responses are unchanged. Elkan (2001) is a background reference outside the 68-work audit.
+The [previous revision archive](https://github.com/satoebintang/uncertainty-integrity-preprint/tree/preprint-revision-3) pins the earlier paper, code and evidence. This revision preserves the archived model outputs, frozen configs and original grant plan from `preprint-revision-2`. Run `python3 tools/check_replay_tables.py .` to reproduce the retrospective grant loss, four-condition note ablation, and replay transition counts from archived records without model calls. Elkan (2001), ScopeJudge (`arXiv:2607.07774`), and The Refusal Loop (`arXiv:2612.01151`) are contextual references outside the frozen 68-work audit.
 
 ## Build the preprint
 
-Run `make -C manuscript clean arxiv` with Python 3 and TeX Live. The build compiles the extracted source ZIP independently and compares its PDF byte for byte with the manuscript.
+Run `make -C manuscript clean arxiv audit` with Python 3 and TeX Live. The build compiles the extracted source ZIP independently and compares its PDF byte for byte with the manuscript.
 
 ## Repository guide
 

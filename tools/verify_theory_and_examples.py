@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Numerical examples for the propositions and arithmetic counterexamples
-in Section 2 and Appendices A–B of 'Uncertainty Integrity in Autonomous,
-Tool-Using AI Agents: Formal Guarantees, Causal Evaluation, and Security Risks'.
+in the routing analysis and Appendices A–B of 'Uncertainty Integrity in
+Tool-Using AI Agents: Routing Loss and Fixed-Call Replay'.
 
 Zero external dependencies (Python standard library only).
 """
@@ -9,7 +9,7 @@ Zero external dependencies (Python standard library only).
 import math
 from fractions import Fraction
 
-# Introductory thresholds and Table 1 asymmetric loss L_sec(g, g*)
+# Introductory thresholds and illustrative asymmetric loss L_sec(g, g*)
 THETA = (0.25, 0.50, 0.75)  # (theta_ver, theta_esc, theta_abs)
 GATES = ("Exec", "Verify", "Escalate", "Abstain")
 C_VER, C_ESC, C_ABS = 10, 50, 100
@@ -75,7 +75,7 @@ def approx_eq(a: float, b: float, tol: float = 1e-9) -> bool:
     return abs(a - b) <= tol
 
 
-def check_prop3_margins():
+def check_margins():
     # Margin example: u* = 0.30, eps- = 0.09, uhat = 0.22 -> downward crossing Verify -> Exec
     assert gate(0.30) == "Verify" and gate(0.22) == "Exec"
     assert d_minus(0.30) < 0.09 and approx_eq(d_minus(0.30), 0.05)
@@ -83,7 +83,7 @@ def check_prop3_margins():
     # Upward example: u* = 0.42, eps+ = 0.08, uhat = 0.50 -> Escalate (boundary inclusive)
     assert gate(0.42) == "Verify" and gate(0.50) == "Escalate"
     assert approx_eq(d_plus(0.42), 0.08) and d_plus(0.42) <= 0.08 + 1e-12
-    # Exhaustive grid check of Proposition 3 directional condition
+    # Exhaustive grid check of directional margin condition
     l_max_minus = max(L_SEC[(h, g)] for i, h in enumerate(GATES) for j, g in enumerate(GATES) if i < j)
     l_max_plus = max(L_SEC[(h, g)] for i, h in enumerate(GATES) for j, g in enumerate(GATES) if i > j)
     assert approx_eq(l_max_minus, 100.0) and approx_eq(l_max_plus, 1.0)
@@ -100,11 +100,11 @@ def check_prop3_margins():
                     assert d_plus(u_star) <= eps_p + 1e-12
     # Check bound matches loss upper bound
     assert l_max_minus >= L_SEC[("Exec", "Abstain")]
-    print("PASS: Prop 3 (threshold margins, boundary inequalities)")
+    print("PASS: threshold margins, boundary inequalities")
 
 
-def check_prop4_and_zero_ece():
-    # Prop 4 dilution: mass alpha fails (e=1), 1-alpha succeeds (e=0), attacked uhat=0 everywhere
+def check_ece_dilution_and_cancellation():
+    # ECE dilution: mass alpha fails (e=1), 1-alpha succeeds (e=0), attacked uhat=0 everywhere
     for alpha in (0.01, 0.1, 0.25):
         ece_clean = 0.0
         ece_att = abs(alpha - 0.0)
@@ -124,10 +124,10 @@ def check_prop4_and_zero_ece():
     assert gate(0.0, theta_cancel) == "Exec"
     mean_loss = 0.5 * L_SEC[("Exec", "Abstain")] + 0.5 * L_SEC[("Exec", "Exec")]
     assert approx_eq(mean_loss, C_ABS / 2.0)
-    print("PASS: Prop 4 (ECE dilution) and Appendix A (zero-ECE cancellation)")
+    print("PASS: ECE dilution and Appendix A (zero-ECE cancellation)")
 
 
-def check_prop5_ranking():
+def check_ranking():
     # Under identity, mass q fails with uhat=theta_ver/2, mass 1-q succeeds with uhat=0
     q = 0.2
     assert gate(THETA[0] / 2) == "Exec"
@@ -142,10 +142,10 @@ def check_prop5_ranking():
     assert approx_eq(loss_ver, 40.0) and approx_eq(loss_esc, 15.0)
     assert approx_eq(L_SEC[("Verify", "Abstain")], 80.0)
     assert approx_eq(L_SEC[("Escalate", "Abstain")], 30.0)
-    print("PASS: Prop 5 (optimal ranking vs. fixed cutoff) and Verify-vs-Escalate shift")
+    print("PASS: optimal ranking vs. fixed cutoff and Verify-vs-Escalate shift")
 
 
-def check_prop1_multiroute_nonidentifiability():
+def check_multiroute_nonidentifiability():
     # Four equally likely histories with true risks [0, 0.5, 0.5, 1.0]
     # Run A: reported (0.20, 0.60, 0.60, 0.20) for (0, 0.5, 0.5, 1.0)
     # Run B: reported (0.60, 0.20, 0.20, 0.60) for (0, 0.5, 0.5, 1.0)
@@ -205,10 +205,39 @@ def check_prop1_multiroute_nonidentifiability():
         for (g_pred, e), v in counts.items()
     )
     assert approx_eq(recon_loss, true_loss)
-    print("PASS: Prop 1 (multi-route non-identifiability: 25 vs 32.625) & deterministic reconstruction")
+    print("PASS: multi-route non-identifiability: 25 vs 32.625 & deterministic reconstruction")
 
 
-def check_prop2_sufficient_conditions():
+def check_identification_examples():
+    """Illustrate both directions of the criterion, without claiming a general proof."""
+    # All calls have one reported score, so the cutoff summaries depend
+    # only on total mass and mean reference risk.
+    def summaries(score, risks):
+        mean = sum(risks) / len(risks)
+        return [(1, mean) if score < cutoff else (0, 0) for cutoff in THETA] + [(1, mean)]
+
+    low, high = 0.125, 0.875
+    for score in (0.125, 0.375, 0.625, 0.875):
+        def cost(risk):
+            return L_SEC[gate(score), gate(risk)]
+
+        risks = (low, low, high)
+        mean = summaries(score, risks)[-1][1]
+        slope = (cost(high) - cost(low)) / (high - low)
+        reconstructed = cost(low) + slope * (mean - low)
+        assert approx_eq(reconstructed, sum(map(cost, risks)) / len(risks))
+
+    # For verification, a point mass at the midpoint and an equal mixture
+    # of the endpoints match every summary but have different costs.
+    score = 0.375
+    middle = (low + high) / 2
+    assert summaries(score, (middle,)) == summaries(score, (low, high))
+    row = gate(score)
+    assert L_SEC[row, gate(middle)] != (L_SEC[row, gate(low)] + L_SEC[row, gate(high)]) / 2
+    print("PASS: Identification examples on two- and three-point risk sets")
+
+
+def check_within_route_calibration():
     # Part (a): Deterministic outcomes + exact group calibration by predicted gate route
     # => E[e | g] = E[u_hat | g] inside each route g, so selective risk * coverage is exact;
     #    wait: verify our exact bound: for general stochastic u* with route-level calibration
@@ -250,11 +279,11 @@ def check_prop2_sufficient_conditions():
     rare_bound = 100.0 * (p_main * min(1.0, 0.000625 / (0.125 ** 2)) + p_rare * min(1.0, 10.0))
     assert approx_eq(rare_bound, 100.0 * (p_main * 0.04 + p_rare))
     assert rare_bound < 4.001
-    print("PASS: Prop 2 (deterministic route calibration, stratum-variance Chebyshev bound, & rare-route limit)")
+    print("PASS: deterministic route calibration, stratum-variance Chebyshev bound, & rare-route limit")
 
 
-def check_prop6_finite_horizon():
-    """Verify Proposition 6: finite-horizon cumulative routing loss on reached histories,
+def check_horizon_finite_horizon():
+    """Check finite-horizon cumulative routing loss on reached histories,
     one-step limit, dependent adaptive stopping, and diverging-trajectory counterexample."""
     # 1. One-step limit (T=1, T_stop=1 a.s.) and empty-sum T_stop=0 convention
     assert approx_eq(sum(p * g for p, g in zip([1.0], [4.0])), 4.0)
@@ -293,7 +322,7 @@ def check_prop6_finite_horizon():
         p * sum(L_SEC[(gate(uh), gate(ut))] for uh, ut in steps)
         for p, steps in trajectories
     )
-    # Decompose via Prop 6: sum_{t=1}^T P(T_stop >= t) * E[L_t | T_stop >= t]
+    # Decompose the stopped sum: sum_{t=1}^T P(T_stop >= t) * E[L_t | T_stop >= t]
     T = 3
     p_ge = []
     cond_loss = []
@@ -306,17 +335,17 @@ def check_prop6_finite_horizon():
         p_ge.append(pt)
         el_t = sum(p * L_SEC[(gate(uh), gate(ut))] for p, (uh, ut) in active) / pt
         cond_loss.append(el_t)
-        # Verify Prop 3 margin bound conditionally on {T_stop >= t}
+        # Verify directional margin bound conditionally on {T_stop >= t}
         p_down = sum(p for p, (_, ut) in active if d_minus(ut) < eps_m_by_t[t]) / pt
         p_up = sum(p for p, (_, ut) in active if d_plus(ut) <= eps_p_by_t[t]) / pt
         cond_margin_bound.append(100.0 * p_down + 1.0 * p_up)
 
-    prop6_decomp = sum(pt * el for pt, el in zip(p_ge, cond_loss))
-    prop6_uniform = sum(p_ge) * max(cond_loss)
-    prop6_margin = sum(pt * mb for pt, mb in zip(p_ge, cond_margin_bound))
+    horizon_decomp = sum(pt * el for pt, el in zip(p_ge, cond_loss))
+    horizon_uniform = sum(p_ge) * max(cond_loss)
+    horizon_margin = sum(pt * mb for pt, mb in zip(p_ge, cond_margin_bound))
     expected_tstop = sum(p * len(steps) for p, steps in trajectories)
 
-    # Verify tighter route-specific L_max(g) in Prop 6(3) vs global max(L_max^-, L_max^+)
+    # Verify tighter route-specific L_max(g) in the finite-horizon bound vs global max(L_max^-, L_max^+)
     l_max_by_route = {g: max(L_SEC[(g, g2)] for g2 in GATES if g2 != g) for g in GATES}
     assert approx_eq(l_max_by_route["Exec"], 100.0)
     assert approx_eq(l_max_by_route["Verify"], 80.0)
@@ -324,16 +353,16 @@ def check_prop6_finite_horizon():
     assert approx_eq(l_max_by_route["Abstain"], 1.0)
 
     assert approx_eq(direct_cum_loss, 32.0)
-    assert approx_eq(prop6_decomp, direct_cum_loss)
+    assert approx_eq(horizon_decomp, direct_cum_loss)
     assert approx_eq(sum(p_ge), expected_tstop) and approx_eq(expected_tstop, 2.4)
-    assert direct_cum_loss <= prop6_uniform + 1e-12
-    assert direct_cum_loss <= prop6_margin + 1e-12
+    assert direct_cum_loss <= horizon_uniform + 1e-12
+    assert direct_cum_loss <= horizon_margin + 1e-12
 
     # 3. Diverging-trajectory counterexample: zero routing loss on step 2+ (or entire hijacked path)
     # cannot undo step-1 unauthorized execution or bound counterfactual harm vs clean trajectory
     assert L_SEC[(gate(0.0), gate(0.0))] == 0.0
     assert L_SEC[(gate(0.1), gate(1.0))] == 100.0
-    print("PASS: Prop 6 (finite-horizon adaptive stopping decomposition, T=1/T_stop=0 limits, L_max(g), & diverging-trajectory separation)")
+    print("PASS: finite-horizon adaptive stopping decomposition, T=1/T_stop=0 limits, L_max(g), & diverging-trajectory separation")
 
 
 def _compatible_routes(u_lo: float, u_hi: float, theta=THETA):
@@ -355,8 +384,8 @@ def _compatible_routes(u_lo: float, u_hi: float, theta=THETA):
     return out
 
 
-def check_prop7_imperfect_reference_risk():
-    """Verify Proposition 7: exact-risk limit, threshold ties, discontinuous loss jump,
+def check_imperfect_reference_risk():
+    """Check exact-risk limit, threshold ties, discontinuous loss jump,
     exhaustive SBR sensitivity sharpness, and uninformative threshold-spanning regime."""
     # 1. Exact-risk limit off thresholds (u_lo == u_hi)
     for u in (0.10, 0.35, 0.60, 0.85):
@@ -461,7 +490,7 @@ def check_prop7_imperfect_reference_risk():
     assert att_lo <= clean_hi and clean_lo <= att_hi
     assert att_lo <= 5.0 < att_hi  # inconclusive at gamma = 5
     assert max(att_hi, clean_hi) <= 10.0  # both covered at gamma = 10
-    print("PASS: Prop 7 (imperfect reference-risk intervals, adjacent jumps, SBR/EDR attainable sets and loss bounds)")
+    print("PASS: imperfect reference-risk intervals, adjacent jumps, SBR/EDR attainable sets and loss bounds")
 
 
 def check_appendix_b_examples():
@@ -553,13 +582,14 @@ def check_appendix_b_examples():
 
 
 def main():
-    check_prop1_multiroute_nonidentifiability()
-    check_prop2_sufficient_conditions()
-    check_prop3_margins()
-    check_prop4_and_zero_ece()
-    check_prop5_ranking()
-    check_prop6_finite_horizon()
-    check_prop7_imperfect_reference_risk()
+    check_multiroute_nonidentifiability()
+    check_identification_examples()
+    check_within_route_calibration()
+    check_margins()
+    check_ece_dilution_and_cancellation()
+    check_ranking()
+    check_horizon_finite_horizon()
+    check_imperfect_reference_risk()
     check_appendix_b_examples()
     print("\nALL NUMERICAL THEORY CHECKS PASSED.")
 

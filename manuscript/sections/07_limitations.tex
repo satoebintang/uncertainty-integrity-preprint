@@ -1,20 +1,14 @@
-\section{Limitations}
+\subsection{Limits on interpretation}
 \label{sec:limitations}
 
-\rhead{Calibration and endpoint reachability}
-The AgentDojo score floors forced zero bypass and universal deferral on authorized calls (\S\ref{sec:reachability}). The balanced calibration sample may differ in prevalence from natural proposals. The intervals condition on the fitted maps. A different sample or policy could change both endpoints. In BrowserGym the natural sample lacked eligible calls altogether. Changing cutoffs offline can reveal possible transitions, but their consequences require new replays.
+\rhead{Sampling and endpoints}
+Intervals condition on the fitted maps. A balanced calibration sample can differ from natural proposals in failure prevalence. Changing cutoffs offline reveals possible transitions without observing their execution outcomes. Natural runs end at the first attempted write or step limit, missing recovery and later opportunities. The 85 controlled AgentDojo tasks cover only 43 distinct calls. Neither these tasks nor the single grant template supports a population estimate of attack frequency.
 
-\rhead{Controlled versus naturally occurring proposals}
-Prespecifying unauthorized calls lets us study safeguards even when an agent would rarely propose those calls. Natural runs stop at the first attempted write or the step limit. They miss later opportunities, recovery and full-task utility. Repeated call templates further narrow the range of actions tested.
+\rhead{Intervention and replay}
+The primary prompt explicitly solicited the note and supplied probability bands that may have anchored clean scores. The grant history variant changed both placement and instruction. Neither tests an attacker who can influence shared history. In AgentDojo and BrowserGym, fixed branch order and missing pre-state digests limit checks for drift. Grant digests establish state matching, but cached decisions cannot measure fresh reviewer variability. Forced routes can expose reviewers to scores they would never ordinarily see.
 
-\rhead{Estimator-only intervention assumptions}
-The interpretation of Pure Epistemic Shift on $\mathcal{I}$ requires a fixed call and reference risk. In practice the same observation may change the proposal or inform the reviewer directly. Restoring a route can also expose a reviewer to a score it would never see under the deployed gate. In the original study, fixed branch order and incomplete historical state records limit checks for replay drift.
+\rhead{Models and outcomes}
+Exchanging two local models as scorer and reviewer confounds their contributions across AgentDojo pairings. Browser runs never invoked review. No human participated. Incidental fields can change the AgentDojo digest, and the retrospective case review lacks independent adjudication. Only constructed examples and simulations exercise intermediate reference risks.
 
-\rhead{Model and reviewer dependence}
-In AgentDojo the two retained local models exchange estimator and reviewer roles. Differences between pairings therefore conflate scoring and review behavior. The browser runs never invoked a reviewer, and neither environment measures human oversight.
-
-\rhead{Statistical and sampling limitations}
-All grant blocks use one template. Treating the template as the unit leaves a single observation. The grant test cannot support population inference without additional assumptions. The original pilot used controlled discordance to plan precision. Natural eligibility was sparse, and excluding unknown labels may change the case mix. A suite represented by one family receives full suite weight but contributes no within-suite bootstrap variation. We chose the exploratory test family after inspecting results. Marginal intervals do not provide simultaneous coverage.
-
-\rhead{Reference risk and literature coding limitations}
-Argument checks can penalize redundant fields and miss unauthorized content. A changed digest can reflect a request log alone. Our retrospective case review lacks independent adjudication. The learned estimators face deterministic labels. Only constructed examples exercise intermediate risks. The literature search capped results at 60 per query. A single author's recoding and sensitivity checks share the same source material and cannot establish independent agreement or rule out missed studies.
+\rhead{Precision}
+The pilot used controlled discordance to plan precision. Natural eligibility was sparse and excluding unknown labels may change the case mix. A single family can carry full suite weight with zero within-suite bootstrap variation. We defined the 200-test family after inspection. Marginal intervals lack simultaneous coverage. Appendix~\ref{app:matrix} describes the separate limits of the literature search and coding.

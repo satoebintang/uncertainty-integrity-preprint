@@ -1,0 +1,25 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+manuscript/main.pdf
+manuscript/audit.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.browser_env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Downloaded paper PDFs (local only)
+papers/

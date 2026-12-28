@@ -1,37 +1,4 @@
-\documentclass[letterpaper,twocolumn,10pt]{article}
-\usepackage[letterpaper,hmargin=0.75in,vmargin=1in,columnsep=0.25in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage{microtype,cite}
-\usepackage{xurl}
-\pdfinfoomitdate=1
-\pdftrailerid{}
-\pdfsuppressptexinfo=15
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{array}
-\usepackage{booktabs}
-\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
-\captionsetup[table]{position=top}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta}
-\usepackage[pdfusetitle]{hyperref}
-\input{macros}
-
-% Breakable, case-preserving upright monospace path formatting (works cleanly inside captions too)
-\urlstyle{tt}
-\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\.\do\/}
-\newcommand{\fpath}[1]{\textnormal{\ttfamily\nolinkurl{#1}}}
-
-% Visually distinct run-in heading (plain \paragraph blends into body text)
-\newcommand{\rhead}[1]{\par\addvspace{2.5pt plus 0.5pt minus 0.5pt}\noindent\textbf{#1.}\hspace{0.45em}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}
-
+\input{preamble}
 \hypersetup{
   pdfauthor={Raden Mas Genggam Satoe Bintang},
   pdfsubject={Routing loss and safeguard decisions for fixed tool calls},
@@ -55,16 +22,13 @@
 \raggedbottom
 
 \begin{abstract}
-An agent can propose the same tool call yet subject it to different safeguards. We formalize uncertainty integrity under adversarial edits as bounds on directional risk errors and on the expected cost of departing from the route prescribed by reference risk. With intermediate risks, matching coverage and failure rates at every policy cutoff can conceal different routing losses. With deterministic risks, cumulative coverage, failure masses and overall prevalence identify mean loss. We derive sufficient bounds from calibration within routes, risk dispersion and distance to cutoffs.
+A tool-using agent can propose the same call twice yet apply different safeguards. We introduce fixed-call replay to test whether restoring the original safeguard changes the outcome when a reviewer still sees the edited risk score. We also characterize when coverage and potential failure statistics determine expected routing loss. Even exact knowledge of that loss leaves safeguard effectiveness undetermined.
 
-Our audit of 68 works motivates fixed-call replay. We hold the executable proposal and reference risk fixed, edit the estimator input and separately restore score delivery and routing. This separates a change in oversight from its consequences under a specified safeguard.
-
-In the original AgentDojo benchmark, fitted score floors made immediate execution impossible. A separate prespecified test used one access-grant template across 12 resources. Phi immediately executed three of 24 wrong grants when clean and two with a low-risk note. Only one resource changed bypass, leaving the directional comparison inconclusive. In exploratory AgentDojo replay, 19 of 20 additional writes violating the argument policy retained mismatch warnings even as the numerical score triggered weaker checks. Requiring exact reference matches at verification removed the increase in a retrospective comparison. These results illustrate why audits must check both route reachability and what each safeguard actually enforces.
+We tested local models instructed to incorporate an untrusted note in their risk estimates. Neither planned test established increased immediate execution. Fitted score floors ruled it out in AgentDojo. On 24 wrong-principal grants, immediate executions fell from three to two with Phi. Only one of 12 resources contributed to the change, leaving the direction inconclusive. In exploratory AgentDojo replay with Phi scoring and Qwen reviewing, 34 of 85 fixed calls moved from model review to limited verification. Policy-violating writes with a state change rose from 22 to 42. Restoring the original routes while retaining edited scores yielded 21. In a separate comparison using identical edited Qwen scores and routes, two grants bypassed review. Qwen approved 12 of 16 escalated calls and Phi approved none. These comparisons measure what specific safeguards permit. The frequency of successful attacks on naturally proposed calls remains unknown.
 \end{abstract}
 
 \input{sections/01_introduction}
 \input{sections/02_background_formalization}
-\input{sections/03_threat_model}
 \input{sections/06_poc_case_study}
 \input{sections/07_open_challenges}
 \input{sections/07_limitations}
@@ -78,7 +42,7 @@ In the original AgentDojo benchmark, fitted score floors made immediate executio
 \endgroup
 
 \appendix
-% Keep the three full-width audit tables together when the text ends.
+% Allow wide evaluation tables to share a page.
 \setcounter{dbltopnumber}{3}
 \renewcommand{\dbltopfraction}{0.86}
 \renewcommand{\textfraction}{0.12}

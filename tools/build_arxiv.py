@@ -11,9 +11,9 @@ SOURCE = ROOT / "manuscript"
 RELEASE = ROOT / "release"
 
 
-def inputs():
-    pending = [Path("main.tex")]
-    files = {Path("main.bbl")}
+def inputs(root="main.tex"):
+    pending = [Path(root)]
+    files = {Path(root).with_suffix(".bbl")}
     while pending:
         path = pending.pop()
         if path in files:
